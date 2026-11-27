@@ -108,9 +108,9 @@ jobs:
             exit 1
           fi
 
-      - name: Save iOS 15 source patch
+      - name: Download iOS 15 source patch
         shell: bash
-        run: cp crossdesk-ios15-source.patch "${RUNNER_TEMP}/ios15-source.patch"
+        run: curl -fsSL "https://raw.githubusercontent.com/1261588712/crossdesk-ios15-build/main/crossdesk-ios15-source.patch" -o "${RUNNER_TEMP}/ios15-source.patch"
 
       - name: Checkout code
         uses: actions/checkout@v5
