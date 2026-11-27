@@ -128,6 +128,29 @@ index 43b40f5..26fe5be 100644
                          HStack(alignment: .top, spacing: 10) {
                              Circle()
                                  .fill(item.read ? Color.clear : Color.accentColor)
+diff --git a/apps/ios/CrossDeskMobile/AppUpdateChecker.swift b/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
+index bec1849..fd2d389 100644
+--- a/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
++++ b/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
+@@ -174,7 +174,8 @@ final class AppUpdateChecker: ObservableObject {
+     static func lookupCountry(storefrontCountry: String?, fallbackRegion: String?) -> String? {
+         // StoreKit uses ISO alpha-3; Lookup expects alpha-2. Foundation canonicalizes aliases.
+         guard let source = storefrontCountry ?? fallbackRegion else { return nil }
+-        let country = Locale(identifier: "und_" + source).region?.identifier.lowercased() ?? ""
++        let locale = Locale(identifier: "und_" + source) as NSLocale
++        let country = (locale.object(forKey: .countryCode) as? String)?.lowercased() ?? ""
+         guard country.utf8.count == 2, country.utf8.allSatisfy({ (97...122).contains($0) }) else { return nil }
+         return country
+     }
+@@ -200,7 +201,7 @@ final class AppUpdateChecker: ObservableObject {
+             let storefront = await Storefront.current
+             guard !Task.isCancelled else { return }
+             guard let country = lookupCountry(storefrontCountry: storefront?.countryCode,
+-                                              fallbackRegion: Locale.current.region?.identifier),
++                                              fallbackRegion: Locale.current.regionCode),
+                   let url = lookupURL(appStoreID: appStoreID, country: country) else {
+                 completion(nil)
+                 return
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
 index d171560..4b0f315 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
@@ -404,6 +427,37 @@ index d171560..4b0f315 100644
          .background {
              KeyboardDismissTapView {
                  focusedServerField = nil
+diff --git a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
+index f3ad5ca..00391e8 100644
+--- a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
++++ b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
+@@ -48,11 +48,21 @@ enum AppOrientation {
+         CrossDeskAppDelegate.supportedOrientations = orientations
+         guard UIApplication.shared.applicationState == .active else { return }
+         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+-            scene.windows.forEach {
+-                $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+-            }
+-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { error in
+-                NSLog("CrossDesk orientation update failed: %@", error.localizedDescription)
++            if #available(iOS 16.0, *) {
++                scene.windows.forEach {
++                    $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
++                }
++                scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { error in
++                    NSLog("CrossDesk orientation update failed: %@", error.localizedDescription)
++                }
++            } else {
++                // iOS 15 fallback: the delegate still returns the mask above;
++                // request a rotation through the classic API.
++                let orientation: UIInterfaceOrientation =
++                    orientations.contains(.landscapeLeft) || orientations.contains(.landscapeRight)
++                        ? .landscapeRight : .portrait
++                UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
++                UIViewController.attemptRotationToDeviceOrientation()
+             }
+         }
+     }
 diff --git a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift b/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
 index 8dccd80..ba81f4e 100644
 --- a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
@@ -471,27 +525,133 @@ index cdadbc9..a833ff3 100644
                  NavigationLink(NSLocalizedString("隐私政策", comment: "")) { PrivacyPolicyView() }
              } footer: {
                  if !session.hasNetworkConsent {
+diff --git a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
+index c6e9000..7d16eff 100644
+--- a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
++++ b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
+@@ -393,12 +393,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+     @Published private(set) var signalHasError = false
+     private var presenceIsForeground = false
+     private var awaitingPresenceSnapshot = true
+-    private var presenceUpdatedAt: [String: ContinuousClock.Instant] = [:]
+-    private var lastPresenceRefreshAt: ContinuousClock.Instant?
++    private var presenceUpdatedAt: [String: Date] = [:]
++    private var lastPresenceRefreshAt: Date?
+     private var presenceTimer: Timer?
+-    private let presenceClock = ContinuousClock()
+-    private static let presenceRefreshInterval: Duration = .seconds(30)
+-    private static let presenceMaxAge: Duration = .seconds(60)
++    private static let presenceRefreshInterval: TimeInterval = 30
++    private static let presenceMaxAge: TimeInterval = 60
+ 
+     private var bridgeConfiguration: SignalServerConfiguration?
+ 
+@@ -858,7 +857,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+         guard hasNetworkConsent, signalConnected, presenceIsForeground, !awaitingPresenceSnapshot,
+               recentConnectionPresence[identifier] == true,
+               let updatedAt = presenceUpdatedAt[identifier] else { return false }
+-        return updatedAt.duration(to: presenceClock.now) < Self.presenceMaxAge
++        return Date().timeIntervalSince(updatedAt) < Self.presenceMaxAge
+     }
+ 
+     private var recentDeviceIDs: [String] {
+@@ -867,7 +866,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+ 
+     private func refreshRecentConnectionPresence() {
+         guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
+-        lastPresenceRefreshAt = presenceClock.now
++        lastPresenceRefreshAt = Date()
+         bridge.requestPresence(remoteIDs: recentDeviceIDs,
+                                subscribe: true)
+     }
+@@ -896,9 +895,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+ 
+     private func maintainPresence() {
+         guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
+-        let now = presenceClock.now
++        let now = Date()
+         let expired = presenceUpdatedAt.compactMap { identifier, updatedAt in
+-            updatedAt.duration(to: now) >= Self.presenceMaxAge ? identifier : nil
++            now.timeIntervalSince(updatedAt) >= Self.presenceMaxAge ? identifier : nil
+         }
+         if !expired.isEmpty {
+             var updated = recentConnectionPresence
+@@ -908,7 +907,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+             }
+             recentConnectionPresence = updated
+         }
+-        if lastPresenceRefreshAt.map({ $0.duration(to: now) >= Self.presenceRefreshInterval }) ?? true {
++        if lastPresenceRefreshAt.map({ now.timeIntervalSince($0) >= Self.presenceRefreshInterval }) ?? true {
+             refreshRecentConnectionPresence()
+         }
+     }
+@@ -1445,7 +1444,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+             presenceUpdatedAt = [:]
+             awaitingPresenceSnapshot = false
+         }
+-        let now = presenceClock.now
++        let now = Date()
+         let watched = Set(recentDeviceIDs)
+         for (remoteID, online) in presence
+             where watched.contains(remoteID) || pendingPresenceRemoteID == remoteID {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionView.swift b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
-index 6fdcee2..39ead5e 100644
+index 6fdcee2..0149ee7 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionView.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
-@@ -1189,8 +1189,13 @@ private struct FloatingSessionMenu: View {
+@@ -217,7 +217,7 @@ struct RemoteSessionView: View {
+             }
+         }
+         .statusBarHidden(isPhone || hasVerticalSystemBar)
+-        .persistentSystemOverlays(isPhone ? .hidden : .automatic)
++        .compatPersistentSystemOverlays(isPhone)
+         .alert(NSLocalizedString("升级提示", comment: ""), isPresented: Binding(
+             get: { !session.privacyScreen.unlockNotice && session.remoteUpdateMessage != nil },
+             set: { if !$0 && !session.privacyScreen.unlockNotice { session.dismissRemoteUpdate() } }
+@@ -332,7 +332,7 @@ struct RemoteSessionView: View {
+                         .frame(maxWidth: .infinity, minHeight: 48)
+                     Divider().frame(height: 48)
+                     Button(NSLocalizedString("锁定", comment: "")) { session.lockPrivacyScreen() }
+-                        .fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 48)
++                        .font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48)
+                         .disabled(!session.privacyScreen.canLock(at: session.privacyClock))
+                 }
+             }
+@@ -446,7 +446,7 @@ struct RemoteSessionView: View {
+                                     moved: { self.virtualMouseCenter = $0 })
+                 }
+ 
+-                FloatingMenuLayout(orbCenter: orbCenter, panelWidth: panelWidth) {
++                FloatingMenuLayoutCompat(orbCenter: orbCenter, panelWidth: panelWidth) {
+                     if statusMenuVisible {
+                         FloatingSessionMenu(
+                             session: session,
+@@ -1116,6 +1116,7 @@ private struct CrossDeskStatusOrb: View {
+ 
+ /// Measure the menu before positioning it; no fixed height or later-frame
+ /// preference update is needed when changing pages, text size or orientation.
++@available(iOS 16.0, *)
+ private struct FloatingMenuLayout: Layout {
+     let orbCenter: CGPoint
+     let panelWidth: CGFloat
+@@ -1189,9 +1190,14 @@ private struct FloatingSessionMenu: View {
      var body: some View {
          // Prefer the full natural-height panel. Only use a scrolling body when
          // the available safe-area height cannot contain all of its content.
 -        ViewThatFits(in: .vertical) {
 -            panel(scrolls: false).fixedSize(horizontal: false, vertical: true)
+-            panel(scrolls: true)
 +        // iOS 15 has no ViewThatFits, so it uses the scrolling variant.
 +        if #available(iOS 16.0, *) {
-+            ViewThatFits(in: .vertical) {
++            AnyView(ViewThatFits(in: .vertical) {
 +                panel(scrolls: false).fixedSize(horizontal: false, vertical: true)
 +                panel(scrolls: true)
-+            }
++            })
 +        } else {
-             panel(scrolls: true)
++            AnyView(panel(scrolls: true))
          }
          .padding(12)
-@@ -1373,7 +1378,7 @@ private struct FloatingSessionMenu: View {
+         .background(Color.white,
+@@ -1373,7 +1379,7 @@ private struct FloatingSessionMenu: View {
                                  .frame(width: 60)
                          }
                          if let file = session.receivedFileURL {
@@ -500,7 +660,16 @@ index 6fdcee2..39ead5e 100644
                                  Image(systemName: "square.and.arrow.up")
                              }
                          }
-@@ -1635,7 +1640,7 @@ private struct DisplayResolutionList: View {
+@@ -1450,7 +1456,7 @@ private struct FloatingNetworkStatistics: View {
+                 trafficRow(NSLocalizedString("音频", comment: ""), statistics: snapshot.report?.audio)
+                 trafficRow(NSLocalizedString("数据", comment: ""), statistics: snapshot.report?.data)
+                 trafficRow(NSLocalizedString("合计", comment: ""), statistics: snapshot.report?.total)
+-                    .fontWeight(.semibold)
++                    .font(.caption2.monospacedDigit().weight(.semibold))
+                     .background(Color.blue.opacity(0.07), in: RoundedRectangle(cornerRadius: 5))
+             }
+             .font(.caption2.monospacedDigit())
+@@ -1635,7 +1641,7 @@ private struct DisplayResolutionList: View {
  
      var body: some View {
          let modes = Set(display.modes).sorted { ($0.width, $0.height) > ($1.width, $1.height) }
@@ -509,7 +678,7 @@ index 6fdcee2..39ead5e 100644
              List(modes, id: \.self) { mode in
                  Button {
                      select(mode)
-@@ -1659,6 +1664,7 @@ private struct DisplayResolutionList: View {
+@@ -1659,6 +1665,7 @@ private struct DisplayResolutionList: View {
                  }
              }
          }
@@ -553,10 +722,10 @@ index 4f96787..efb4d98 100644
                      Link(NSLocalizedString("构建配方与项目补丁", comment: ""), destination: buildSourceURL)
 diff --git a/apps/ios/CrossDeskMobile/iOS15Compat.swift b/apps/ios/CrossDeskMobile/iOS15Compat.swift
 new file mode 100644
-index 0000000..0352a71
+index 0000000..5d545e4
 --- /dev/null
 +++ b/apps/ios/CrossDeskMobile/iOS15Compat.swift
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,196 @@
 +import SwiftUI
 +import UIKit
 +
@@ -628,6 +797,16 @@ index 0000000..0352a71
 +            self
 +        }
 +    }
++
++    @ViewBuilder
++    func compatPersistentSystemOverlays(_ hidden: Bool) -> some View {
++        if #available(iOS 16.0, *) {
++            self.persistentSystemOverlays(hidden ? .hidden : .automatic)
++        } else {
++            // No public equivalent on iOS 15; the home indicator remains native.
++            self
++        }
++    }
 +}
 +
 +/// Drop-in replacement for SwiftUI's iOS 16 `LabeledContent`.
@@ -652,7 +831,7 @@ index 0000000..0352a71
 +extension CompatLabeledContent where Content == Text {
 +    init(_ title: String, value: String) {
 +        self.title = title
-+        self.content = Text(value).foregroundStyle(.secondary)
++        self.content = Text(value).foregroundColor(.secondary)
 +    }
 +}
 +
@@ -695,6 +874,52 @@ index 0000000..0352a71
 +            height: 1
 +        )
 +        presenter.present(activity, animated: true)
++    }
++}
++
++/// iOS 15 replacement for the iOS 16 `Layout`-based floating menu placement.
++private struct FloatingMenuSizeKey: PreferenceKey {
++    static var defaultValue: CGSize = .zero
++    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
++        value = nextValue()
++    }
++}
++
++struct FloatingMenuLayoutCompat<Content: View>: View {
++    let orbCenter: CGPoint
++    let panelWidth: CGFloat
++    let content: Content
++
++    @State private var menuSize: CGSize = .zero
++
++    init(orbCenter: CGPoint, panelWidth: CGFloat,
++         @ViewBuilder content: () -> Content) {
++        self.orbCenter = orbCenter
++        self.panelWidth = panelWidth
++        self.content = content()
++    }
++
++    var body: some View {
++        GeometryReader { geometry in
++            content
++                .background(GeometryReader { proxy in
++                    Color.clear.preference(key: FloatingMenuSizeKey.self, value: proxy.size)
++                })
++                .position(menuPosition(in: geometry.size))
++        }
++        .onPreferenceChange(FloatingMenuSizeKey.self) { menuSize = $0 }
++    }
++
++    private func menuPosition(in bounds: CGSize) -> CGPoint {
++        let width = max(0, min(panelWidth, bounds.width - 16))
++        let height = menuSize.height
++        let preferredX = orbCenter.x > bounds.width / 2
++            ? orbCenter.x - 39 - width / 2
++            : orbCenter.x + 39 + width / 2
++        return CGPoint(
++            x: min(max(preferredX, width / 2 + 8), bounds.width - width / 2 - 8),
++            y: min(max(orbCenter.y, height / 2 + 8), bounds.height - height / 2 - 8)
++        )
 +    }
 +}
 diff --git a/apps/ios/README.md b/apps/ios/README.md
