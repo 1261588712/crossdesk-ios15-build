@@ -38,7 +38,7 @@ index 6375fdf..c3b4f54 100644
  | 鸿蒙 PC（开发版） | **控制 / 被控**；API 26，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
  | 鸿蒙手机 / 平板（开发版） | **仅控制**；API 20+，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
 diff --git a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
-index 7cdb94b..380e247 100644
+index 7cdb94b..22598a9 100644
 --- a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
 +++ b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
 @@ -36,6 +36,7 @@
@@ -91,7 +91,7 @@ index 7cdb94b..380e247 100644
  				MTL_ENABLE_DEBUG_INFO = NO;
  				SDKROOT = iphoneos;
  				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-@@ -543,7 +547,7 @@
+@@ -543,10 +547,12 @@
  				);
  				INFOPLIST_FILE = CrossDeskMobile/Info.plist;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -100,7 +100,12 @@ index 7cdb94b..380e247 100644
  				MARKETING_VERSION = 1.7.7;
  				OTHER_LDFLAGS = (
  					"$(inherited)",
-@@ -595,7 +599,7 @@
++					"-Wl,-weak-lswiftUIKit",
++					"-Wl,-weak-lswiftUniformTypeIdentifiers",
+ 					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
+ 					"-liconv",
+ 					"-lresolv",
+@@ -595,10 +601,12 @@
  				);
  				INFOPLIST_FILE = CrossDeskMobile/Info.plist;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -109,6 +114,11 @@ index 7cdb94b..380e247 100644
  				MARKETING_VERSION = 1.7.7;
  				OTHER_LDFLAGS = (
  					"$(inherited)",
++					"-Wl,-weak-lswiftUIKit",
++					"-Wl,-weak-lswiftUniformTypeIdentifiers",
+ 					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
+ 					"-liconv",
+ 					"-lresolv",
 diff --git a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift b/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
 index 43b40f5..26fe5be 100644
 --- a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
