@@ -38,7 +38,7 @@ index 6375fdf..c3b4f54 100644
  | 鸿蒙 PC（开发版） | **控制 / 被控**；API 26，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
  | 鸿蒙手机 / 平板（开发版） | **仅控制**；API 20+，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
 diff --git a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
-index 7cdb94b..22598a9 100644
+index 7cdb94b..e0afc3e 100644
 --- a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
 +++ b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
 @@ -36,6 +36,7 @@
@@ -105,6 +105,15 @@ index 7cdb94b..22598a9 100644
  					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
  					"-liconv",
  					"-lresolv",
+@@ -567,7 +573,7 @@
+ 				);
+ 				PRODUCT_BUNDLE_IDENTIFIER = com.chunkdash.crossdesk;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
++				SUPPORTED_PLATFORMS = iphoneos;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "CrossDeskMobile/CrossDeskMobile-Bridging-Header.h";
+ 				SWIFT_STRICT_CONCURRENCY = minimal;
+ 				SWIFT_VERSION = 5.0;
 @@ -595,10 +601,12 @@
  				);
  				INFOPLIST_FILE = CrossDeskMobile/Info.plist;
@@ -119,6 +128,15 @@ index 7cdb94b..22598a9 100644
  					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
  					"-liconv",
  					"-lresolv",
+@@ -619,7 +627,7 @@
+ 				);
+ 				PRODUCT_BUNDLE_IDENTIFIER = com.chunkdash.crossdesk;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
++				SUPPORTED_PLATFORMS = iphoneos;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "CrossDeskMobile/CrossDeskMobile-Bridging-Header.h";
+ 				SWIFT_STRICT_CONCURRENCY = minimal;
+ 				SWIFT_VERSION = 5.0;
 diff --git a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift b/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
 index 43b40f5..26fe5be 100644
 --- a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
