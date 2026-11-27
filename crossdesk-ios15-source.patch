@@ -180,7 +180,7 @@ index bec1849..fd2d389 100644
                  completion(nil)
                  return
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index d171560..4b0f315 100644
+index d171560..4dacd17 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -273,17 +273,57 @@ index d171560..4b0f315 100644
      private var recentGroups: [String] {
          Set(session.recentConnections.flatMap(\.groups)).sorted()
      }
-@@ -261,30 +283,21 @@ private struct ConnectionHomeView: View {
+@@ -256,111 +278,102 @@ private struct ConnectionHomeView: View {
+     }
  
-             GeometryReader { proxy in
-                 let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
+     var body: some View {
++        homeContent
++            .toolbar { navigationToolbar }
++            .background { keyboardDismissBackground }
++            .modifier(HomeSheets(session: session,
++                                 passwordPromptVisible: $passwordPromptVisible,
++                                 promptRemoteID: promptRemoteID,
++                                 promptPassword: $promptPassword,
++                                 promptRememberPassword: $promptRememberPassword,
++                                 groupDevice: $groupDevice,
++                                 recentGroups: recentGroups,
++                                 remoteIDFocused: $remoteIDFocused,
++                                 groupFilter: $groupFilter,
++                                 onConnect: connectFromPrompt))
++            .onValueChange(of: session.history) { _ in resetPromptState() }
++            .onValueChange(of: recentGroups) { groups in
++                if let groupFilter, !groupFilter.isEmpty, !groups.contains(groupFilter) {
++                    self.groupFilter = nil
++                }
++            }
++            .alert(NSLocalizedString("设备离线", comment: ""),
++                   isPresented: deviceOfflineAlertBinding) {
++                Button(NSLocalizedString("确定", comment: "")) {
++                    session.dismissDeviceOfflineAlert()
++                }
++            }
++            .onDisappear { remoteIDFocused = false }
++    }
++
++    private var homeContent: some View {
+         ZStack {
+             Color(.systemGroupedBackground).ignoresSafeArea()
++            homeGeometry
++            if session.isConnecting {
++                connectionProgressOverlay
++            }
++        }
++    }
+ 
+-            GeometryReader { proxy in
+-                let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
 -                // AnyLayout keeps the fields, focus and scroll view alive when
 -                // rotation or iPad multitasking crosses the layout breakpoint.
 -                let layout = isWide
 -                    ? AnyLayout(HStackLayout(alignment: .top, spacing: 24))
 -                    : AnyLayout(VStackLayout(spacing: 20))
- 
-                 ScrollView(.vertical) {
+-
+-                ScrollView(.vertical) {
 -                    layout {
 -                        remoteConnectionPanel
 -                            .frame(width: isWide ? 360 : nil)
@@ -299,50 +339,132 @@ index d171560..4b0f315 100644
 -                                Button(NSLocalizedString("取消", comment: ""), role: .cancel) {}
 -                            } message: { group in
 -                                Text(verbatim: group.name + "\n" + NSLocalizedString("组内设备和连接记录将保留。", comment: ""))
-+                    Group {
-+                        if isWide {
-+                            HStack(alignment: .top, spacing: 24) {
-+                                remoteConnectionPanel
-+                                    .frame(width: 360)
-+                                recentPanel(windowWidth: proxy.size.width)
-+                            }
-+                        } else {
-+                            VStack(spacing: 20) {
-+                                remoteConnectionPanel
-+                                recentPanel(windowWidth: proxy.size.width)
-                             }
+-                            }
 -                            .frame(maxHeight: .infinity)
-+                        }
-                     }
+-                    }
++    private var homeGeometry: some View {
++        GeometryReader { proxy in
++            let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
++            ScrollView(.vertical) {
++                homeColumns(isWide: isWide, width: proxy.size.width)
                      .frame(maxWidth: MobileLayout.homeMaximumWidth)
-                     // Short multitasking windows and the onscreen keyboard
-@@ -296,7 +309,7 @@ private struct ConnectionHomeView: View {
+-                    // Short multitasking windows and the onscreen keyboard
+-                    // must not squeeze the recent list below a usable height.
+                     .frame(height: max(isWide ? 260 : 420, proxy.size.height - 36),
+                            alignment: .top)
+                     .frame(maxWidth: .infinity)
+                     .padding(.horizontal, 20)
                      .padding(.top, 24)
                      .padding(.bottom, 12)
-                 }
+-                }
 -                .scrollDismissesKeyboard(.interactively)
-+                .compatScrollDismissesKeyboard()
              }
++            .compatScrollDismissesKeyboard()
++        }
++    }
  
-             if session.isConnecting {
-@@ -327,14 +340,14 @@ private struct ConnectionHomeView: View {
-                 session.connect(password: promptPassword,
-                                 rememberPassword: promptRememberPassword)
+-            if session.isConnecting {
+-                connectionProgressOverlay
++    @ViewBuilder
++    private func homeColumns(isWide: Bool, width: CGFloat) -> some View {
++        if isWide {
++            HStack(alignment: .top, spacing: 24) {
++                remoteConnectionPanel.frame(width: 360)
++                recentPanel(windowWidth: width)
              }
+-
+-        }
+-        .toolbar {
+-            if #available(iOS 26.0, *) {
+-                navigationToolbar.sharedBackgroundVisibility(.hidden)
+-            } else {
+-                navigationToolbar
++        } else {
++            VStack(spacing: 20) {
++                remoteConnectionPanel
++                recentPanel(windowWidth: width)
+             }
+         }
+-        .background {
+-            KeyboardDismissTapView {
+-                remoteIDFocused = false
+-            }
++    }
++
++    private var keyboardDismissBackground: some View {
++        KeyboardDismissTapView { remoteIDFocused = false }
+             .allowsHitTesting(false)
+-        }
+-        .sheet(isPresented: $passwordPromptVisible) {
+-            PasswordPromptView(remoteID: promptRemoteID,
+-                               password: $promptPassword,
+-                               rememberPassword: $promptRememberPassword) {
+-                guard passwordPromptVisible, session.canStartConnection else { return }
+-                passwordPromptVisible = false
+-                session.remoteID = promptRemoteID
+-                session.connect(password: promptPassword,
+-                                rememberPassword: promptRememberPassword)
+-            }
 -            .presentationDetents([.height(340)])
 -            .presentationDragIndicator(.visible)
-+            .compatHeightDetent(340)
-+            .compatDragIndicator(false)
-         }
-         .sheet(item: $groupDevice) { device in
-             RecentGroupEditor(device: device, groups: recentGroups) { groups in
-                 session.editRecentConnection(device.id, groups: groups)
-             }
+-        }
+-        .sheet(item: $groupDevice) { device in
+-            RecentGroupEditor(device: device, groups: recentGroups) { groups in
+-                session.editRecentConnection(device.id, groups: groups)
+-            }
 -            .presentationDetents([.medium, .large])
-+            .compatMediumLargeDetents()
-         }
-         .onValueChange(of: session.history) { _ in
-             passwordPromptVisible = false
+-        }
+-        .onValueChange(of: session.history) { _ in
+-            passwordPromptVisible = false
+-            promptRemoteID = ""
+-            promptPassword = ""
+-            promptRememberPassword = false
+-            groupFilter = nil
+-            groupDevice = nil
+-            groupToDelete = nil
+-        }
+-        .onValueChange(of: recentGroups) { groups in
+-            if let groupFilter, !groupFilter.isEmpty, !groups.contains(groupFilter) {
+-                self.groupFilter = nil
+-            }
+-        }
+-        .alert(NSLocalizedString("设备离线", comment: ""), isPresented: Binding(
+-            get: { session.deviceOfflineAlertVisible },
+-            set: { visible in
+-                if !visible { session.dismissDeviceOfflineAlert() }
+-            }
+-        )) {
+-            Button(NSLocalizedString("确定", comment: "")) {
+-                session.dismissDeviceOfflineAlert()
+-            }
+-        }
+-        .onDisappear { remoteIDFocused = false }
++    }
++
++    private var deviceOfflineAlertBinding: Binding<Bool> {
++        Binding(get: { session.deviceOfflineAlertVisible },
++                set: { if !$0 { session.dismissDeviceOfflineAlert() } })
++    }
++
++    private func connectFromPrompt() {
++        guard passwordPromptVisible, session.canStartConnection else { return }
++        passwordPromptVisible = false
++        session.remoteID = promptRemoteID
++        session.connect(password: promptPassword,
++                        rememberPassword: promptRememberPassword)
++    }
++
++    private func resetPromptState() {
++        passwordPromptVisible = false
++        promptRemoteID = ""
++        promptPassword = ""
++        promptRememberPassword = false
++        groupFilter = nil
++        groupDevice = nil
++        groupToDelete = nil
+     }
+ 
+     @ToolbarContentBuilder
 @@ -382,14 +395,18 @@ private struct ConnectionHomeView: View {
              }
          }
@@ -364,7 +486,17 @@ index d171560..4b0f315 100644
                  Image(systemName: "gearshape")
                      .font(.system(size: 18, weight: .semibold))
                      .frame(width: 40, height: 40)
-@@ -454,7 +471,7 @@ private struct ConnectionHomeView: View {
+@@ -415,8 +432,7 @@ private struct ConnectionHomeView: View {
+     }
+ 
+     private var announcementPlacement: ToolbarItemPlacement {
+-        if #available(iOS 27.0, *) { return .topBarPinnedTrailing }
+-        return .navigationBarTrailing
++        .navigationBarTrailing
+     }
+ 
+     private var signalStatusBadge: some View {
+@@ -454,7 +470,7 @@ private struct ConnectionHomeView: View {
                      .keyboardType(.asciiCapable)
                      .textContentType(.username)
                      .textInputAutocapitalization(.never)
@@ -373,7 +505,7 @@ index d171560..4b0f315 100644
                      .font(.system(.title3, design: .rounded).weight(.semibold))
                      .monospacedDigit()
                      .focused($remoteIDFocused)
-@@ -557,13 +574,14 @@ private struct ConnectionHomeView: View {
+@@ -557,13 +573,14 @@ private struct ConnectionHomeView: View {
                  let count = Text(String(format: NSLocalizedString("%1$@ 台设备", comment: ""), String(connections.count)))
                      .font(.caption)
                      .foregroundStyle(.secondary)
@@ -389,7 +521,45 @@ index d171560..4b0f315 100644
                      VStack(alignment: .trailing, spacing: 4) {
                          HStack(alignment: .firstTextBaseline) {
                              title
-@@ -874,7 +892,7 @@ private struct RecentGroupEditor: View {
+@@ -722,6 +739,37 @@ private struct ConnectionHomeView: View {
+     }
+ }
+ 
++private struct HomeSheets: ViewModifier {
++    @ObservedObject var session: RemoteSessionModel
++    @Binding var passwordPromptVisible: Bool
++    let promptRemoteID: String
++    @Binding var promptPassword: String
++    @Binding var promptRememberPassword: Bool
++    @Binding var groupDevice: RecentConnection?
++    let recentGroups: [String]
++    @Binding var remoteIDFocused: Bool
++    @Binding var groupFilter: String?
++    let onConnect: () -> Void
++
++    func body(content: Content) -> some View {
++        content
++            .sheet(isPresented: $passwordPromptVisible) {
++                PasswordPromptView(remoteID: promptRemoteID,
++                                   password: $promptPassword,
++                                   rememberPassword: $promptRememberPassword,
++                                   connect: onConnect)
++                    .compatHeightDetent(340)
++                    .compatDragIndicator(false)
++            }
++            .sheet(item: $groupDevice) { device in
++                RecentGroupEditor(device: device, groups: recentGroups) { groups in
++                    session.editRecentConnection(device.id, groups: groups)
++                }
++                .compatMediumLargeDetents()
++            }
++    }
++}
++
+ private struct RecentConnectionCard: View {
+     let connection: RecentConnection
+     let thumbnail: UIImage?
+@@ -874,7 +922,7 @@ private struct RecentGroupEditor: View {
      private var trimmedGroup: String { newGroup.trimmingCharacters(in: .whitespacesAndNewlines) }
  
      var body: some View {
@@ -398,7 +568,7 @@ index d171560..4b0f315 100644
              Form {
                  Section {
                      ForEach([""] + groups, id: \.self) { group in
-@@ -913,6 +931,7 @@ private struct RecentGroupEditor: View {
+@@ -913,6 +961,7 @@ private struct RecentGroupEditor: View {
                  }
              }
          }
@@ -406,7 +576,7 @@ index d171560..4b0f315 100644
      }
  }
  
-@@ -958,7 +977,7 @@ private struct PasswordPromptView: View {
+@@ -958,7 +1007,7 @@ private struct PasswordPromptView: View {
                  .keyboardType(.asciiCapable)
                  .textContentType(.password)
                  .textInputAutocapitalization(.never)
@@ -415,7 +585,7 @@ index d171560..4b0f315 100644
                  .focused($passwordFocused)
  
                  Button {
-@@ -1039,7 +1058,7 @@ private struct DevicePairingView: View {
+@@ -1039,7 +1088,7 @@ private struct DevicePairingView: View {
      private func load() { info = CrossDeskRTCBridge.deviceTrustInfo(forDeviceID: deviceID); copied = false }
  }
  
@@ -424,7 +594,7 @@ index d171560..4b0f315 100644
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
      @State private var serverConfigurationExpanded = false
-@@ -1090,10 +1109,10 @@ private struct ServerSettingsView: View {
+@@ -1090,10 +1139,10 @@ private struct ServerSettingsView: View {
                  DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
                      Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
                      if usesCustomServer {
@@ -437,7 +607,7 @@ index d171560..4b0f315 100644
                                  .keyboardType(.URL)
                                  .multilineTextAlignment(.trailing)
                                  .focused($focusedServerField, equals: .host)
-@@ -1101,7 +1120,7 @@ private struct ServerSettingsView: View {
+@@ -1101,7 +1150,7 @@ private struct ServerSettingsView: View {
                                  .onSubmit { focusedServerField = .port }
                                  .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
                          }
@@ -446,7 +616,7 @@ index d171560..4b0f315 100644
                              TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
                                  .keyboardType(.numberPad)
                                  .multilineTextAlignment(.trailing)
-@@ -1161,7 +1180,7 @@ private struct ServerSettingsView: View {
+@@ -1161,7 +1210,7 @@ private struct ServerSettingsView: View {
          .background(Color(.systemGroupedBackground).ignoresSafeArea())
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
