@@ -180,7 +180,7 @@ index bec1849..fd2d389 100644
                  completion(nil)
                  return
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index d171560..4dacd17 100644
+index d171560..5b2fdf6 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -273,7 +273,7 @@ index d171560..4dacd17 100644
      private var recentGroups: [String] {
          Set(session.recentConnections.flatMap(\.groups)).sorted()
      }
-@@ -256,111 +278,102 @@ private struct ConnectionHomeView: View {
+@@ -256,111 +278,100 @@ private struct ConnectionHomeView: View {
      }
  
      var body: some View {
@@ -287,8 +287,6 @@ index d171560..4dacd17 100644
 +                                 promptRememberPassword: $promptRememberPassword,
 +                                 groupDevice: $groupDevice,
 +                                 recentGroups: recentGroups,
-+                                 remoteIDFocused: $remoteIDFocused,
-+                                 groupFilter: $groupFilter,
 +                                 onConnect: connectFromPrompt))
 +            .onValueChange(of: session.history) { _ in resetPromptState() }
 +            .onValueChange(of: recentGroups) { groups in
@@ -465,7 +463,7 @@ index d171560..4dacd17 100644
      }
  
      @ToolbarContentBuilder
-@@ -382,14 +395,18 @@ private struct ConnectionHomeView: View {
+@@ -382,14 +393,18 @@ private struct ConnectionHomeView: View {
              }
          }
          ToolbarItem(placement: announcementPlacement) {
@@ -486,7 +484,7 @@ index d171560..4dacd17 100644
                  Image(systemName: "gearshape")
                      .font(.system(size: 18, weight: .semibold))
                      .frame(width: 40, height: 40)
-@@ -415,8 +432,7 @@ private struct ConnectionHomeView: View {
+@@ -415,8 +430,7 @@ private struct ConnectionHomeView: View {
      }
  
      private var announcementPlacement: ToolbarItemPlacement {
@@ -496,7 +494,7 @@ index d171560..4dacd17 100644
      }
  
      private var signalStatusBadge: some View {
-@@ -454,7 +470,7 @@ private struct ConnectionHomeView: View {
+@@ -454,7 +468,7 @@ private struct ConnectionHomeView: View {
                      .keyboardType(.asciiCapable)
                      .textContentType(.username)
                      .textInputAutocapitalization(.never)
@@ -505,7 +503,7 @@ index d171560..4dacd17 100644
                      .font(.system(.title3, design: .rounded).weight(.semibold))
                      .monospacedDigit()
                      .focused($remoteIDFocused)
-@@ -557,13 +573,14 @@ private struct ConnectionHomeView: View {
+@@ -557,13 +571,14 @@ private struct ConnectionHomeView: View {
                  let count = Text(String(format: NSLocalizedString("%1$@ 台设备", comment: ""), String(connections.count)))
                      .font(.caption)
                      .foregroundStyle(.secondary)
@@ -521,7 +519,7 @@ index d171560..4dacd17 100644
                      VStack(alignment: .trailing, spacing: 4) {
                          HStack(alignment: .firstTextBaseline) {
                              title
-@@ -722,6 +739,37 @@ private struct ConnectionHomeView: View {
+@@ -722,6 +737,35 @@ private struct ConnectionHomeView: View {
      }
  }
  
@@ -533,8 +531,6 @@ index d171560..4dacd17 100644
 +    @Binding var promptRememberPassword: Bool
 +    @Binding var groupDevice: RecentConnection?
 +    let recentGroups: [String]
-+    @Binding var remoteIDFocused: Bool
-+    @Binding var groupFilter: String?
 +    let onConnect: () -> Void
 +
 +    func body(content: Content) -> some View {
@@ -559,7 +555,7 @@ index d171560..4dacd17 100644
  private struct RecentConnectionCard: View {
      let connection: RecentConnection
      let thumbnail: UIImage?
-@@ -874,7 +922,7 @@ private struct RecentGroupEditor: View {
+@@ -874,7 +918,7 @@ private struct RecentGroupEditor: View {
      private var trimmedGroup: String { newGroup.trimmingCharacters(in: .whitespacesAndNewlines) }
  
      var body: some View {
@@ -568,7 +564,7 @@ index d171560..4dacd17 100644
              Form {
                  Section {
                      ForEach([""] + groups, id: \.self) { group in
-@@ -913,6 +961,7 @@ private struct RecentGroupEditor: View {
+@@ -913,6 +957,7 @@ private struct RecentGroupEditor: View {
                  }
              }
          }
@@ -576,7 +572,7 @@ index d171560..4dacd17 100644
      }
  }
  
-@@ -958,7 +1007,7 @@ private struct PasswordPromptView: View {
+@@ -958,7 +1003,7 @@ private struct PasswordPromptView: View {
                  .keyboardType(.asciiCapable)
                  .textContentType(.password)
                  .textInputAutocapitalization(.never)
@@ -585,7 +581,7 @@ index d171560..4dacd17 100644
                  .focused($passwordFocused)
  
                  Button {
-@@ -1039,7 +1088,7 @@ private struct DevicePairingView: View {
+@@ -1039,7 +1084,7 @@ private struct DevicePairingView: View {
      private func load() { info = CrossDeskRTCBridge.deviceTrustInfo(forDeviceID: deviceID); copied = false }
  }
  
@@ -594,7 +590,7 @@ index d171560..4dacd17 100644
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
      @State private var serverConfigurationExpanded = false
-@@ -1090,10 +1139,10 @@ private struct ServerSettingsView: View {
+@@ -1090,10 +1135,10 @@ private struct ServerSettingsView: View {
                  DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
                      Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
                      if usesCustomServer {
@@ -607,7 +603,7 @@ index d171560..4dacd17 100644
                                  .keyboardType(.URL)
                                  .multilineTextAlignment(.trailing)
                                  .focused($focusedServerField, equals: .host)
-@@ -1101,7 +1150,7 @@ private struct ServerSettingsView: View {
+@@ -1101,7 +1146,7 @@ private struct ServerSettingsView: View {
                                  .onSubmit { focusedServerField = .port }
                                  .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
                          }
@@ -616,7 +612,7 @@ index d171560..4dacd17 100644
                              TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
                                  .keyboardType(.numberPad)
                                  .multilineTextAlignment(.trailing)
-@@ -1161,7 +1210,7 @@ private struct ServerSettingsView: View {
+@@ -1161,7 +1206,7 @@ private struct ServerSettingsView: View {
          .background(Color(.systemGroupedBackground).ignoresSafeArea())
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
