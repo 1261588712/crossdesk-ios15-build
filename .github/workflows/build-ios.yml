@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      source_tag:
+        description: "Source tag to build (e.g. v1.7.12-20261215). Empty uses the mcp branch."
+        required: false
+        type: string
+        default: ""
       patch:
         description: "Optional patch number, matching the main build workflow."
         required: false
@@ -116,7 +121,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: kunkundi/crossdesk
-          ref: mcp
+          ref: ${{ inputs.source_tag || 'mcp' }}
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
