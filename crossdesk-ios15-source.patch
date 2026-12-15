@@ -570,7 +570,7 @@ index 0cb74d9..16eb4ff 100644
          }
      }
 diff --git a/apps/ios/CrossDeskMobile/GamePadView.swift b/apps/ios/CrossDeskMobile/GamePadView.swift
-index 992bcca..3dc0f95 100644
+index 992bcca..f6ff5cc 100644
 --- a/apps/ios/CrossDeskMobile/GamePadView.swift
 +++ b/apps/ios/CrossDeskMobile/GamePadView.swift
 @@ -27,7 +27,7 @@ struct GamePadView: UIViewRepresentable {
@@ -582,76 +582,72 @@ index 992bcca..3dc0f95 100644
      private struct Control: Decodable {
          let id: Int, key: Int, size: Int
          let x: CGFloat, y: CGFloat, radius: CGFloat
-@@ -44,6 +44,7 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+@@ -44,7 +44,6 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
      private static let stickID = 1
      fileprivate static let lookID = 2
      private let hint = UILabel()
-+    @available(iOS 16.0, *)
-     private lazy var controlMenu = UIEditMenuInteraction(delegate: self)
+-    private lazy var controlMenu = UIEditMenuInteraction(delegate: self)
      private let store = UserDefaults.standard
      private let done = UIButton(type: .system), profiles = UIButton(type: .system),
-@@ -103,7 +104,9 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+         add = UIButton(type: .system), moveTools = UIButton(type: .system)
+@@ -103,7 +102,6 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
          hint.textColor = .white
          hint.backgroundColor = UIColor(white: 0.15, alpha: 0.7)
          addSubview(hint)
 -        addInteraction(controlMenu)
-+        if #available(iOS 16.0, *) {
-+            addInteraction(controlMenu)
-+        }
          updateTools()
      }
      required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
-@@ -246,8 +249,47 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+@@ -246,8 +244,46 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
          present(alert)
      }
      private func editControl(_ c: Control) {
 -        controlMenu.presentEditMenu(
 -            with: UIEditMenuConfiguration(identifier: NSNumber(value: c.id), sourcePoint: c.center))
-+        if #available(iOS 16.0, *) {
-+            controlMenu.presentEditMenu(
-+                with: UIEditMenuConfiguration(identifier: NSNumber(value: c.id), sourcePoint: c.center))
-+        } else {
-+            presentLegacyEditMenu(for: c)
-+        }
-+    }
-+
-+    @available(iOS, introduced: 15.0, obsoleted: 16.0)
-+    private func presentLegacyEditMenu(for c: Control) {
 +        guard let layout else { return }
 +        let id = c.id
 +        let sheet = UIAlertController(title: name(c.key) + " · \(c.size)%", message: nil, preferredStyle: .actionSheet)
++
 +        sheet.addAction(UIAlertAction(title: tr("调整大小"), style: .default) { [weak self] _ in self?.resizeControl(c) })
++
++        // Binding submenu (replaces keyMenu UIAction, which has no public handler on iOS 15).
++        let bindKeys = [-1, -2, -3] + layout.keys.map { $0.key }
++        let bind = UIAlertController(title: tr("编辑") + " · " + name(c.key), message: nil, preferredStyle: .actionSheet)
++        for code in bindKeys {
++            let mark = code == c.key ? "✓ " : ""
++            bind.addAction(UIAlertAction(title: mark + name(code), style: .default) { [weak self] _ in
++                self?.apply("bind", id: id, key: code)
++            })
++        }
++        bind.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
++        sheet.addAction(UIAlertAction(title: tr("编辑") + " · " + name(c.key), style: .default) { [weak self] _ in
++            self?.present(bind, at: c.center)
++        })
++
 +        if id == Self.stickID {
 +            for (i, arrow) in ["↑", "←", "↓", "→"].enumerated() {
-+                let title = arrow + "   " + name(layout.dirs[i])
-+                let sub = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
-+                for item in keyMenu("direction", id: i, current: layout.dirs[i]).children {
-+                    if let action = item as? UIAction {
-+                        sub.addAction(UIAlertAction(title: action.title, style: .default) { _ in action.handler(action) })
-+                    }
++                let dirTitle = arrow + "   " + name(layout.dirs[i])
++                let dir = UIAlertController(title: dirTitle, message: nil, preferredStyle: .actionSheet)
++                for code in (layout.keys.map { $0.key }) {
++                    let mark = code == layout.dirs[i] ? "✓ " : ""
++                    dir.addAction(UIAlertAction(title: mark + name(code), style: .default) { [weak self] _ in
++                        self?.apply("direction", id: i, key: code)
++                    })
 +                }
-+                sub.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
-+                sheet.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in self?.present(sub, animated: true) })
++                dir.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
++                sheet.addAction(UIAlertAction(title: dirTitle, style: .default) { [weak self] _ in
++                    self?.present(dir, at: c.center)
++                })
 +            }
-+        } else {
-+            let sub = UIAlertController(title: tr("编辑") + " · " + name(c.key), message: nil, preferredStyle: .actionSheet)
-+            for item in keyMenu("bind", id: id, current: c.key).children {
-+                if let action = item as? UIAction {
-+                    sub.addAction(UIAlertAction(title: action.title, style: .default) { _ in action.handler(action) })
-+                }
-+            }
-+            sub.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
-+            sheet.addAction(UIAlertAction(title: tr("编辑") + " · " + name(c.key), style: .default) { [weak self] _ in self?.present(sub, animated: true) })
 +        }
++
 +        sheet.addAction(UIAlertAction(title: tr("删除"), style: .destructive) { [weak self] _ in self?.apply("remove", id: id) })
 +        sheet.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
-+        sheet.popoverPresentationController?.sourceView = self
-+        sheet.popoverPresentationController?.sourceRect = CGRect(x: c.center.x, y: c.center.y, width: 1, height: 1)
-+        present(sheet, animated: true)
++        present(sheet, at: c.center)
      }
      private func resizeControl(_ c: Control) {
          guard let layout else { return }
-@@ -270,33 +312,7 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+@@ -270,33 +306,7 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
          alert.addAction(save)
          present(alert)
      }
@@ -1165,7 +1161,7 @@ index 7f4b621..b258b37 100644
                      Link(NSLocalizedString("构建配方与项目补丁", comment: ""), destination: buildSourceURL)
 diff --git a/apps/ios/CrossDeskMobile/iOS15Compat.swift b/apps/ios/CrossDeskMobile/iOS15Compat.swift
 new file mode 100644
-index 0000000..72e6c52
+index 0000000..1660b94
 --- /dev/null
 +++ b/apps/ios/CrossDeskMobile/iOS15Compat.swift
 @@ -0,0 +1,308 @@
@@ -1287,7 +1283,7 @@ index 0000000..72e6c52
 +        action: @escaping (CGFloat) -> Void
 +    ) -> some View {
 +        if #available(iOS 16.0, *) {
-+            self.onGeometryChange(for: CGFloat.self, transform: transform, action: action)
++            self.onGeometryChange(for: CGFloat.self, of: transform, action: action)
 +        } else {
 +            self.background(
 +                GeometryReader { proxy in
@@ -1304,7 +1300,7 @@ index 0000000..72e6c52
 +        action: @escaping (CGRect) -> Void
 +    ) -> some View {
 +        if #available(iOS 16.0, *) {
-+            self.onGeometryChange(for: CGRect.self, transform: transform, action: action)
++            self.onGeometryChange(for: CGRect.self, of: transform, action: action)
 +        } else {
 +            self.background(
 +                GeometryReader { proxy in
