@@ -1,47 +1,47 @@
 diff --git a/README.md b/README.md
-index 296ff07..43b7869 100644
+index d9b525b..f08262f 100644
 --- a/README.md
 +++ b/README.md
-@@ -75,7 +75,7 @@ Get a package matching your OS and CPU architecture from the [website](https://w
- | Windows | **Control + host**. Windows 10+, x64; `.exe` installer, with portable builds also supported |
+@@ -90,7 +90,7 @@ Get a package matching your OS and CPU architecture from the [website](https://w
+ | Windows | **Control + host**. Windows 10+, x64 and x86. Installer and portable packages for both architectures. [Build instructions](docs/BUILD_EN.md#windows). |
  | macOS | **Control + host**. macOS 14.0+; x64 / arm64 `.pkg` for Intel / Apple Silicon |
  | Linux | **Control + host**. Ubuntu 20.04+, glibc 2.31 baseline; amd64 / arm64 `.deb` |
 -| iOS / iPadOS | **Control only**. Install from the [App Store](https://apps.apple.com/app/id6828859211); check the listing for its OS requirements. Current source targets iOS 16.0+ and can also be built and signed locally |
 +| iOS / iPadOS | **Control only**. Install from the [App Store](https://apps.apple.com/app/id6828859211); check the listing for its OS requirements. Current source targets iOS 15.0+ and can also be built and signed locally |
  | Android | **Control only**. Android 8.0+, arm64; install the signed APK or build from source |
- | HarmonyOS PC (development) | **Control + host**. API 26, arm64; build and sign a HAP with DevEco; physical-device validation is ongoing |
- | HarmonyOS phones / tablets (development) | **Control only**. API 20+, arm64; build and sign a HAP with DevEco; physical-device validation is ongoing |
+ | HarmonyOS PC (development) | **Control + host**. API 26, arm64. Unsigned HAP from CI or local DevEco build. Physical-device validation is ongoing. |
+ | HarmonyOS phones / tablets (development) | **Control only**. API 20+, arm64. Unsigned HAP from CI or local DevEco build. Physical-device validation is ongoing. |
 diff --git a/README_JA.md b/README_JA.md
-index 0f0b947..52d8601 100644
+index 7201e01..a77eb17 100644
 --- a/README_JA.md
 +++ b/README_JA.md
-@@ -75,7 +75,7 @@ CrossDesk は、デスクトップ、ブラウザ、モバイル、ターミナ
- | Windows | **操作側 + ホスト**。Windows 10 以降、x64。`.exe` インストーラーのほか、ポータブル版にも対応しています |
+@@ -90,7 +90,7 @@ CrossDesk は、デスクトップ、ブラウザ、モバイル、ターミナ
+ | Windows | **操作側 + ホスト**。Windows 10 以降。x64 と x86 はいずれもインストーラーとポータブル版に対応。[ビルド手順](docs/BUILD_EN.md#windows) |
  | macOS | **操作側 + ホスト**。macOS 14.0 以降。Intel / Apple Silicon 向けの x64 / arm64 `.pkg` |
  | Linux | **操作側 + ホスト**。Ubuntu 20.04 以降、glibc 2.31 がベースライン。amd64 / arm64 `.deb` |
 -| iOS / iPadOS | **操作側のみ**。[App Store](https://apps.apple.com/app/id6828859211) からインストールします。OS の要件はストアのページで確認してください。現在のソースは iOS 16.0 以降を対象としており、ローカルでビルドして署名することもできます |
 +| iOS / iPadOS | **操作側のみ**。[App Store](https://apps.apple.com/app/id6828859211) からインストールします。OS の要件はストアのページで確認してください。現在のソースは iOS 15.0 以降を対象としており、ローカルでビルドして署名することもできます |
  | Android | **操作側のみ**。Android 8.0 以降、arm64。署名済みの APK をインストールするか、ソースからビルドします |
- | HarmonyOS PC（開発中） | **操作側 + ホスト**。API 26、arm64。DevEco で HAP をビルドして署名します。実機での検証は進行中です |
- | HarmonyOS のスマートフォン / タブレット（開発中） | **操作側のみ**。API 20 以降、arm64。DevEco で HAP をビルドして署名します。実機での検証は進行中です |
+ | HarmonyOS PC（開発中） | **操作側 + ホスト**。API 26、arm64。CI の未署名 HAP または DevEco でのローカルビルドを利用できます。実機での検証は進行中です |
+ | HarmonyOS のスマートフォン / タブレット（開発中） | **操作側のみ**。API 20 以降、arm64。CI の未署名 HAP または DevEco でのローカルビルドを利用できます。実機での検証は進行中です |
 diff --git a/README_ZH.md b/README_ZH.md
-index 6375fdf..c3b4f54 100644
+index 0d65afc..7d8bbbc 100644
 --- a/README_ZH.md
 +++ b/README_ZH.md
-@@ -75,7 +75,7 @@ CrossDesk 让你从电脑、浏览器、手机或终端（桌面 CLI）连接远
- | Windows | **控制 / 被控**；Windows 10+，x64；`.exe` 安装包，也支持便携构建 |
+@@ -90,7 +90,7 @@ CrossDesk 让你从电脑、浏览器、手机或终端（桌面 CLI）连接远
+ | Windows | **控制 / 被控**；Windows 10+，x64 和 x86 均支持安装版和便携版。[构建说明](docs/BUILD.md#windows) |
  | macOS | **控制 / 被控**；macOS 14.0+；按 Intel / Apple Silicon 选择 x64 / arm64 `.pkg` |
  | Linux | **控制 / 被控**；Ubuntu 20.04+、glibc 2.31 基线；amd64 / arm64 `.deb` |
 -| iOS / iPadOS | **仅控制**；从 [App Store](https://apps.apple.com/app/id6828859211) 安装，商店版系统要求以页面为准；当前源码目标为 iOS 16.0+，也可自行构建签名 |
 +| iOS / iPadOS | **仅控制**；从 [App Store](https://apps.apple.com/app/id6828859211) 安装，商店版系统要求以页面为准；当前源码目标为 iOS 15.0+，也可自行构建签名 |
  | Android | **仅控制**；Android 8.0+，arm64；下载已签名 APK 安装，或自行构建 |
- | 鸿蒙 PC（开发版） | **控制 / 被控**；API 26，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
- | 鸿蒙手机 / 平板（开发版） | **仅控制**；API 20+，arm64；使用 DevEco 构建并签名 HAP，仍在进行真机验收 |
+ | 鸿蒙 PC（开发版） | **控制 / 被控**。API 26，arm64。可使用 CI 提供的未签名 HAP，也可用 DevEco 本地构建。真机验收进行中 |
+ | 鸿蒙手机 / 平板（开发版） | **仅控制**。API 20+，arm64。可使用 CI 提供的未签名 HAP，也可用 DevEco 本地构建。真机验收进行中 |
 diff --git a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
-index 7cdb94b..e0afc3e 100644
+index ba85ea1..9b2c7ed 100644
 --- a/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
 +++ b/apps/ios/CrossDeskMobile.xcodeproj/project.pbxproj
-@@ -36,6 +36,7 @@
+@@ -40,6 +40,7 @@
  		100000000000000000000030 /* RemoteSystemKeyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000030 /* RemoteSystemKeyboard.swift */; };
  		100000000000000000000031 /* RemoteShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000031 /* RemoteShortcuts.swift */; };
  		100000000000000000000032 /* RemoteShortcutPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000032 /* RemoteShortcutPanel.swift */; };
@@ -49,7 +49,7 @@ index 7cdb94b..e0afc3e 100644
  		3C550ED141D4AEA30950BB7A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5BD6CC3A43B86A2E2267994F /* Localizable.strings */; };
  		4870B14C46F4C4B8F10FEF08 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A0A3C0DA09EE562AE21DF986 /* InfoPlist.strings */; };
  		C10F10000000000000000001 /* RemotePrivacyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10F20000000000000000001 /* RemotePrivacyScreen.swift */; };
-@@ -98,6 +99,7 @@
+@@ -109,6 +110,7 @@
  		200000000000000000000030 /* RemoteSystemKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSystemKeyboard.swift; sourceTree = "<group>"; };
  		200000000000000000000031 /* RemoteShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteShortcuts.swift; sourceTree = "<group>"; };
  		200000000000000000000032 /* RemoteShortcutPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteShortcutPanel.swift; sourceTree = "<group>"; };
@@ -57,23 +57,23 @@ index 7cdb94b..e0afc3e 100644
  		23D5AD87A9BF0CBF3A6AADDF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Resources/en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
  		2E83770B40B2D299796EB0CD /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "Resources/zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
  		2EA0435DFAEE685F04391B3B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = Resources/es.lproj/Localizable.strings; sourceTree = "<group>"; };
-@@ -155,6 +157,7 @@
+@@ -167,6 +169,7 @@
  				C10F20000000000000000001 /* RemotePrivacyScreen.swift */,
  				200000000000000000000017 /* RemoteNetworkStatistics.swift */,
  				200000000000000000000003 /* ContentView.swift */,
 +				200000000000000000000033 /* iOS15Compat.swift */,
+ 				200000000000000000000B01 /* MobileTheme.swift */,
  				20000000000000000000000E /* ThirdPartyLicensesView.swift */,
  				20000000000000000000000F /* Resources/ThirdPartyLicenses.json */,
- 				A0A3C0DA09EE562AE21DF986 /* InfoPlist.strings */,
-@@ -377,6 +380,7 @@
- 				100000000000000000000012 /* PrivacyPreferences.swift in Sources */,
- 				100000000000000000000013 /* ThumbnailFileStore.swift in Sources */,
- 				100000000000000000000014 /* PrivacyViews.swift in Sources */,
+@@ -382,6 +385,7 @@
+ 				C10F10000000000000000001 /* RemotePrivacyScreen.swift in Sources */,
+ 				100000000000000000000017 /* RemoteNetworkStatistics.swift in Sources */,
+ 				100000000000000000000003 /* ContentView.swift in Sources */,
 +				100000000000000000000033 /* iOS15Compat.swift in Sources */,
- 			);
- 			runOnlyForDeploymentPostprocessing = 0;
- 		};
-@@ -467,7 +471,7 @@
+ 				100000000000000000000B01 /* MobileTheme.swift in Sources */,
+ 				100000000000000000000009 /* ThirdPartyLicensesView.swift in Sources */,
+ 				100000000000000000000004 /* RemoteSessionView.swift in Sources */,
+@@ -490,7 +494,7 @@
  				GCC_WARN_UNINITIALIZED_AUTOS = YES;
  				GCC_WARN_UNUSED_FUNCTION = YES;
  				GCC_WARN_UNUSED_VARIABLE = YES;
@@ -82,7 +82,7 @@ index 7cdb94b..e0afc3e 100644
  				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
  				ONLY_ACTIVE_ARCH = YES;
  				SDKROOT = iphoneos;
-@@ -514,7 +518,7 @@
+@@ -537,7 +541,7 @@
  				GCC_WARN_UNINITIALIZED_AUTOS = YES;
  				GCC_WARN_UNUSED_FUNCTION = YES;
  				GCC_WARN_UNUSED_VARIABLE = YES;
@@ -91,13 +91,13 @@ index 7cdb94b..e0afc3e 100644
  				MTL_ENABLE_DEBUG_INFO = NO;
  				SDKROOT = iphoneos;
  				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-@@ -543,10 +547,12 @@
+@@ -566,10 +570,12 @@
  				);
  				INFOPLIST_FILE = CrossDeskMobile/Info.plist;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 -				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 +				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
- 				MARKETING_VERSION = 1.7.7;
+ 				MARKETING_VERSION = 1.7.12;
  				OTHER_LDFLAGS = (
  					"$(inherited)",
 +					"-Wl,-weak-lswiftUIKit",
@@ -105,7 +105,7 @@ index 7cdb94b..e0afc3e 100644
  					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
  					"-liconv",
  					"-lresolv",
-@@ -567,7 +573,7 @@
+@@ -592,7 +598,7 @@
  				);
  				PRODUCT_BUNDLE_IDENTIFIER = com.chunkdash.crossdesk;
  				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -114,13 +114,13 @@ index 7cdb94b..e0afc3e 100644
  				SWIFT_OBJC_BRIDGING_HEADER = "CrossDeskMobile/CrossDeskMobile-Bridging-Header.h";
  				SWIFT_STRICT_CONCURRENCY = minimal;
  				SWIFT_VERSION = 5.0;
-@@ -595,10 +601,12 @@
+@@ -620,10 +626,12 @@
  				);
  				INFOPLIST_FILE = CrossDeskMobile/Info.plist;
  				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 -				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 +				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
- 				MARKETING_VERSION = 1.7.7;
+ 				MARKETING_VERSION = 1.7.12;
  				OTHER_LDFLAGS = (
  					"$(inherited)",
 +					"-Wl,-weak-lswiftUIKit",
@@ -128,7 +128,7 @@ index 7cdb94b..e0afc3e 100644
  					"$(PROJECT_DIR)/Vendor/$(PLATFORM_NAME)/$(CONFIGURATION)/libCrossDeskMiniRTC.a",
  					"-liconv",
  					"-lresolv",
-@@ -619,7 +627,7 @@
+@@ -646,7 +654,7 @@
  				);
  				PRODUCT_BUNDLE_IDENTIFIER = com.chunkdash.crossdesk;
  				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -138,11 +138,11 @@ index 7cdb94b..e0afc3e 100644
  				SWIFT_STRICT_CONCURRENCY = minimal;
  				SWIFT_VERSION = 5.0;
 diff --git a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift b/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
-index 43b40f5..26fe5be 100644
+index 2145a6e..51b3015 100644
 --- a/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
 +++ b/apps/ios/CrossDeskMobile/AnnouncementInboxView.swift
-@@ -66,8 +66,12 @@ struct AnnouncementInboxView: View {
-             }
+@@ -69,8 +69,12 @@ struct AnnouncementInboxView: View {
+             .listRowBackground(MobileTheme.surface)
              Section {
                  ForEach(inbox.state.items) { item in
 -                    NavigationLink(value: HomeDestination.announcement(
@@ -157,7 +157,7 @@ index 43b40f5..26fe5be 100644
                              Circle()
                                  .fill(item.read ? Color.clear : Color.accentColor)
 diff --git a/apps/ios/CrossDeskMobile/AppUpdateChecker.swift b/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
-index bec1849..fd2d389 100644
+index 0a512af..b7e09f6 100644
 --- a/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
 +++ b/apps/ios/CrossDeskMobile/AppUpdateChecker.swift
 @@ -174,7 +174,8 @@ final class AppUpdateChecker: ObservableObject {
@@ -165,22 +165,22 @@ index bec1849..fd2d389 100644
          // StoreKit uses ISO alpha-3; Lookup expects alpha-2. Foundation canonicalizes aliases.
          guard let source = storefrontCountry ?? fallbackRegion else { return nil }
 -        let country = Locale(identifier: "und_" + source).region?.identifier.lowercased() ?? ""
-+        let locale = Locale(identifier: "und_" + source) as NSLocale
-+        let country = (locale.object(forKey: .countryCode) as? String)?.lowercased() ?? ""
++        let loc = Locale(identifier: "und_" + source) as NSLocale
++        let country = (loc.object(forKey: .countryCode) as? String)?.lowercased() ?? ""
          guard country.utf8.count == 2, country.utf8.allSatisfy({ (97...122).contains($0) }) else { return nil }
          return country
      }
-@@ -200,7 +201,7 @@ final class AppUpdateChecker: ObservableObject {
+@@ -202,7 +203,7 @@ final class AppUpdateChecker: ObservableObject {
              let storefront = await Storefront.current
              guard !Task.isCancelled else { return }
              guard let country = lookupCountry(storefrontCountry: storefront?.countryCode,
 -                                              fallbackRegion: Locale.current.region?.identifier),
-+                                              fallbackRegion: Locale.current.regionCode),
++                                              fallbackRegion: (Locale.current as NSLocale).object(forKey: .countryCode) as? String),
                    let url = lookupURL(appStoreID: appStoreID, country: country) else {
                  completion(nil)
                  return
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index d171560..5b2fdf6 100644
+index ce017e6..bdd405a 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -205,9 +205,9 @@ index d171560..5b2fdf6 100644
 +}
 +
  struct ContentView: View {
+     @AppStorage(ThemeMode.preference) private var themeMode = ThemeMode.system
      @Environment(\.scenePhase) private var scenePhase
-     @ObservedObject var session: RemoteSessionModel
-@@ -42,26 +59,13 @@ struct ContentView: View {
+@@ -43,26 +60,13 @@ struct ContentView: View {
                  RemoteSessionView(session: session)
                      .transition(.opacity)
              } else {
@@ -230,14 +230,14 @@ index d171560..5b2fdf6 100644
 -                            }
 -                        }
                  }
--                .toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
+-                .toolbarBackground(MobileTheme.canvas, for: .navigationBar)
 -                .toolbarBackground(.visible, for: .navigationBar)
 +                .navigationViewStyle(.stack)
-+                .compatToolbarGroupedBackground()
++                .compatToolbarBackground(MobileTheme.canvas)
                  .transition(.opacity)
              }
          }
-@@ -73,8 +77,8 @@ struct ContentView: View {
+@@ -74,8 +78,8 @@ struct ContentView: View {
              set: { if !$0 { session.dismissPrivacyNotice() } }
          )) {
              PrivacyConsentView(session: session)
@@ -248,13 +248,13 @@ index d171560..5b2fdf6 100644
                  .interactiveDismissDisabled()
          }
          .alert(NSLocalizedString("连接提示", comment: ""), isPresented: Binding(
-@@ -236,6 +240,24 @@ private struct ConnectionHomeView: View {
+@@ -275,6 +279,40 @@ private struct ConnectionHomeView: View {
          ]
      }
  
 +    @ViewBuilder
-+    private func recentPanel(windowWidth: CGFloat) -> some View {
-+        recentConnectionsPanel(windowWidth: windowWidth)
++    private func homeColumns(isWide: Bool, windowWidth: CGFloat) -> some View {
++        let recent = recentConnectionsPanel(windowWidth: windowWidth)
 +            .id(session.history.key)
 +            .alert(NSLocalizedString("删除分组", comment: ""),
 +                   isPresented: Binding(get: { groupToDelete != nil },
@@ -268,60 +268,38 @@ index d171560..5b2fdf6 100644
 +                Text(verbatim: group.name + "\n" + NSLocalizedString("组内设备和连接记录将保留。", comment: ""))
 +            }
 +            .frame(maxHeight: .infinity)
++        if isWide {
++            HStack(alignment: .top, spacing: 24) {
++                remoteConnectionPanel.frame(width: 360)
++                recent
++            }
++        } else {
++            VStack(spacing: 20) {
++                remoteConnectionPanel
++                recent
++            }
++        }
++    }
++
++    private var deviceOfflineAlertBinding: Binding<Bool> {
++        Binding(get: { session.deviceOfflineAlertVisible },
++                set: { if !$0 { session.dismissDeviceOfflineAlert() } })
 +    }
 +
      private var recentGroups: [String] {
          Set(session.recentConnections.flatMap(\.groups)).sorted()
      }
-@@ -256,111 +278,100 @@ private struct ConnectionHomeView: View {
-     }
+@@ -300,31 +338,9 @@ private struct ConnectionHomeView: View {
  
-     var body: some View {
-+        homeContent
-+            .toolbar { navigationToolbar }
-+            .background { keyboardDismissBackground }
-+            .modifier(HomeSheets(session: session,
-+                                 passwordPromptVisible: $passwordPromptVisible,
-+                                 promptRemoteID: promptRemoteID,
-+                                 promptPassword: $promptPassword,
-+                                 promptRememberPassword: $promptRememberPassword,
-+                                 groupDevice: $groupDevice,
-+                                 recentGroups: recentGroups,
-+                                 onConnect: connectFromPrompt))
-+            .onValueChange(of: session.history) { _ in resetPromptState() }
-+            .onValueChange(of: recentGroups) { groups in
-+                if let groupFilter, !groupFilter.isEmpty, !groups.contains(groupFilter) {
-+                    self.groupFilter = nil
-+                }
-+            }
-+            .alert(NSLocalizedString("设备离线", comment: ""),
-+                   isPresented: deviceOfflineAlertBinding) {
-+                Button(NSLocalizedString("确定", comment: "")) {
-+                    session.dismissDeviceOfflineAlert()
-+                }
-+            }
-+            .onDisappear { remoteIDFocused = false }
-+    }
-+
-+    private var homeContent: some View {
-         ZStack {
-             Color(.systemGroupedBackground).ignoresSafeArea()
-+            homeGeometry
-+            if session.isConnecting {
-+                connectionProgressOverlay
-+            }
-+        }
-+    }
- 
--            GeometryReader { proxy in
--                let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
+             GeometryReader { proxy in
+                 let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
 -                // AnyLayout keeps the fields, focus and scroll view alive when
 -                // rotation or iPad multitasking crosses the layout breakpoint.
 -                let layout = isWide
 -                    ? AnyLayout(HStackLayout(alignment: .top, spacing: 24))
 -                    : AnyLayout(VStackLayout(spacing: 20))
--
--                ScrollView(.vertical) {
+ 
+                 ScrollView(.vertical) {
 -                    layout {
 -                        remoteConnectionPanel
 -                            .frame(width: isWide ? 360 : nil)
@@ -340,130 +318,62 @@ index d171560..5b2fdf6 100644
 -                            }
 -                            .frame(maxHeight: .infinity)
 -                    }
-+    private var homeGeometry: some View {
-+        GeometryReader { proxy in
-+            let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
-+            ScrollView(.vertical) {
-+                homeColumns(isWide: isWide, width: proxy.size.width)
++                    homeColumns(isWide: isWide, windowWidth: proxy.size.width)
                      .frame(maxWidth: MobileLayout.homeMaximumWidth)
--                    // Short multitasking windows and the onscreen keyboard
--                    // must not squeeze the recent list below a usable height.
-                     .frame(height: max(isWide ? 260 : 420, proxy.size.height - 36),
-                            alignment: .top)
-                     .frame(maxWidth: .infinity)
-                     .padding(.horizontal, 20)
-                     .padding(.top, 24)
-                     .padding(.bottom, 12)
--                }
+                     // Short multitasking windows and the onscreen keyboard
+                     // must not squeeze the recent list below a usable height.
+@@ -338,7 +354,7 @@ private struct ConnectionHomeView: View {
+                         HomeScrollBounds().allowsHitTesting(false)
+                     }
+                 }
 -                .scrollDismissesKeyboard(.interactively)
++                .compatScrollDismissesKeyboard()
              }
-+            .compatScrollDismissesKeyboard()
-+        }
-+    }
  
--            if session.isConnecting {
--                connectionProgressOverlay
-+    @ViewBuilder
-+    private func homeColumns(isWide: Bool, width: CGFloat) -> some View {
-+        if isWide {
-+            HStack(alignment: .top, spacing: 24) {
-+                remoteConnectionPanel.frame(width: 360)
-+                recentPanel(windowWidth: width)
+             if session.isConnecting {
+@@ -346,13 +362,7 @@ private struct ConnectionHomeView: View {
              }
--
--        }
+ 
+         }
 -        .toolbar {
 -            if #available(iOS 26.0, *) {
 -                navigationToolbar.sharedBackgroundVisibility(.hidden)
 -            } else {
 -                navigationToolbar
-+        } else {
-+            VStack(spacing: 20) {
-+                remoteConnectionPanel
-+                recentPanel(windowWidth: width)
-             }
-         }
--        .background {
--            KeyboardDismissTapView {
--                remoteIDFocused = false
 -            }
-+    }
-+
-+    private var keyboardDismissBackground: some View {
-+        KeyboardDismissTapView { remoteIDFocused = false }
-             .allowsHitTesting(false)
 -        }
--        .sheet(isPresented: $passwordPromptVisible) {
--            PasswordPromptView(remoteID: promptRemoteID,
--                               password: $promptPassword,
--                               rememberPassword: $promptRememberPassword) {
--                guard passwordPromptVisible, session.canStartConnection else { return }
--                passwordPromptVisible = false
--                session.remoteID = promptRemoteID
--                session.connect(password: promptPassword,
--                                rememberPassword: promptRememberPassword)
--            }
++        .toolbar { navigationToolbar }
+         .background {
+             KeyboardDismissTapView {
+                 remoteIDFocused = false
+@@ -370,8 +380,8 @@ private struct ConnectionHomeView: View {
+                                 rememberPassword: promptRememberPassword, viewOnly: promptViewOnly,
+                                 replacement: replacementKey)
+             }
 -            .presentationDetents([.height(340)])
 -            .presentationDragIndicator(.visible)
--        }
--        .sheet(item: $groupDevice) { device in
--            RecentGroupEditor(device: device, groups: recentGroups) { groups in
--                session.editRecentConnection(device.id, groups: groups)
--            }
++            .compatHeightDetent(340)
++            .compatDragIndicator(false)
+         }
+         .onValueChange(of: session.requestedPasswordPrompt) { prompt in
+             guard let prompt else { return }
+@@ -382,13 +392,13 @@ private struct ConnectionHomeView: View {
+             RecentGroupEditor(device: device, groups: recentGroups) { groups in
+                 session.editRecentConnection(device.id, groups: groups)
+             }
 -            .presentationDetents([.medium, .large])
--        }
--        .onValueChange(of: session.history) { _ in
--            passwordPromptVisible = false
--            promptRemoteID = ""
--            promptPassword = ""
--            promptRememberPassword = false
--            groupFilter = nil
--            groupDevice = nil
--            groupToDelete = nil
--        }
--        .onValueChange(of: recentGroups) { groups in
--            if let groupFilter, !groupFilter.isEmpty, !groups.contains(groupFilter) {
--                self.groupFilter = nil
--            }
--        }
--        .alert(NSLocalizedString("设备离线", comment: ""), isPresented: Binding(
--            get: { session.deviceOfflineAlertVisible },
--            set: { visible in
--                if !visible { session.dismissDeviceOfflineAlert() }
--            }
--        )) {
--            Button(NSLocalizedString("确定", comment: "")) {
--                session.dismissDeviceOfflineAlert()
--            }
--        }
--        .onDisappear { remoteIDFocused = false }
-+    }
-+
-+    private var deviceOfflineAlertBinding: Binding<Bool> {
-+        Binding(get: { session.deviceOfflineAlertVisible },
-+                set: { if !$0 { session.dismissDeviceOfflineAlert() } })
-+    }
-+
-+    private func connectFromPrompt() {
-+        guard passwordPromptVisible, session.canStartConnection else { return }
-+        passwordPromptVisible = false
-+        session.remoteID = promptRemoteID
-+        session.connect(password: promptPassword,
-+                        rememberPassword: promptRememberPassword)
-+    }
-+
-+    private func resetPromptState() {
-+        passwordPromptVisible = false
-+        promptRemoteID = ""
-+        promptPassword = ""
-+        promptRememberPassword = false
-+        groupFilter = nil
-+        groupDevice = nil
-+        groupToDelete = nil
-     }
- 
-     @ToolbarContentBuilder
-@@ -382,14 +393,18 @@ private struct ConnectionHomeView: View {
++            .compatMediumLargeDetents()
+         }
+         .sheet(item: $passwordEdit) { edit in
+             RecentPasswordEditor(device: edit.device, lock: edit.lock) { password, blank in
+                 session.editRecentPassword(edit.id, in: edit.history, lock: edit.lock, password: password, blank: blank)
+             }
+-            .presentationDetents([.medium, .large])
++            .compatMediumLargeDetents()
+         }
+         .onValueChange(of: session.history) { _ in
+             passwordPromptVisible = false
+@@ -437,14 +447,18 @@ private struct ConnectionHomeView: View {
              }
          }
          ToolbarItem(placement: announcementPlacement) {
@@ -473,7 +383,7 @@ index d171560..5b2fdf6 100644
 +            } label: {
                  AnnouncementBadge(inbox: session.announcements)
              }
-             .foregroundStyle(.primary)
+             .foregroundStyle(MobileTheme.ink)
              .disabled(session.isConnecting)
          }
          ToolbarItem(placement: .navigationBarTrailing) {
@@ -484,7 +394,7 @@ index d171560..5b2fdf6 100644
                  Image(systemName: "gearshape")
                      .font(.system(size: 18, weight: .semibold))
                      .frame(width: 40, height: 40)
-@@ -415,8 +430,7 @@ private struct ConnectionHomeView: View {
+@@ -470,8 +484,7 @@ private struct ConnectionHomeView: View {
      }
  
      private var announcementPlacement: ToolbarItemPlacement {
@@ -494,7 +404,7 @@ index d171560..5b2fdf6 100644
      }
  
      private var signalStatusBadge: some View {
-@@ -454,7 +468,7 @@ private struct ConnectionHomeView: View {
+@@ -516,7 +529,7 @@ private struct ConnectionHomeView: View {
                      .keyboardType(.asciiCapable)
                      .textContentType(.username)
                      .textInputAutocapitalization(.never)
@@ -503,10 +413,10 @@ index d171560..5b2fdf6 100644
                      .font(.system(.title3, design: .rounded).weight(.semibold))
                      .monospacedDigit()
                      .focused($remoteIDFocused)
-@@ -557,13 +571,14 @@ private struct ConnectionHomeView: View {
+@@ -624,13 +637,14 @@ private struct ConnectionHomeView: View {
                  let count = Text(String(format: NSLocalizedString("%1$@ 台设备", comment: ""), String(connections.count)))
                      .font(.caption)
-                     .foregroundStyle(.secondary)
+                     .foregroundStyle(MobileTheme.secondary)
 -                ViewThatFits(in: .horizontal) {
 +                if windowWidth >= 420 {
                      HStack(alignment: .firstTextBaseline) {
@@ -519,43 +429,21 @@ index d171560..5b2fdf6 100644
                      VStack(alignment: .trailing, spacing: 4) {
                          HStack(alignment: .firstTextBaseline) {
                              title
-@@ -722,6 +737,35 @@ private struct ConnectionHomeView: View {
+@@ -986,11 +1000,11 @@ private struct RecentPasswordEditor: View {
      }
- }
  
-+private struct HomeSheets: ViewModifier {
-+    @ObservedObject var session: RemoteSessionModel
-+    @Binding var passwordPromptVisible: Bool
-+    let promptRemoteID: String
-+    @Binding var promptPassword: String
-+    @Binding var promptRememberPassword: Bool
-+    @Binding var groupDevice: RecentConnection?
-+    let recentGroups: [String]
-+    let onConnect: () -> Void
-+
-+    func body(content: Content) -> some View {
-+        content
-+            .sheet(isPresented: $passwordPromptVisible) {
-+                PasswordPromptView(remoteID: promptRemoteID,
-+                                   password: $promptPassword,
-+                                   rememberPassword: $promptRememberPassword,
-+                                   connect: onConnect)
-+                    .compatHeightDetent(340)
-+                    .compatDragIndicator(false)
-+            }
-+            .sheet(item: $groupDevice) { device in
-+                RecentGroupEditor(device: device, groups: recentGroups) { groups in
-+                    session.editRecentConnection(device.id, groups: groups)
-+                }
-+                .compatMediumLargeDetents()
-+            }
-+    }
-+}
-+
- private struct RecentConnectionCard: View {
-     let connection: RecentConnection
-     let thumbnail: UIImage?
-@@ -874,7 +918,7 @@ private struct RecentGroupEditor: View {
+     var body: some View {
+-        NavigationStack {
++        NavigationView {
+             Form {
+                 Section {
+                     SecureField(placeholder, text: $password)
+-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
++                        .textInputAutocapitalization(.never).compatAutocorrectionDisabled()
+                         .disabled(blank)
+                         .onValueChange(of: password) { _ in error = nil }
+                     if lock && device.platform == .windows {
+@@ -1043,7 +1057,7 @@ private struct RecentGroupEditor: View {
      private var trimmedGroup: String { newGroup.trimmingCharacters(in: .whitespacesAndNewlines) }
  
      var body: some View {
@@ -564,15 +452,7 @@ index d171560..5b2fdf6 100644
              Form {
                  Section {
                      ForEach([""] + groups, id: \.self) { group in
-@@ -913,6 +957,7 @@ private struct RecentGroupEditor: View {
-                 }
-             }
-         }
-+        .navigationViewStyle(.stack)
-     }
- }
- 
-@@ -958,7 +1003,7 @@ private struct PasswordPromptView: View {
+@@ -1131,7 +1145,7 @@ private struct PasswordPromptView: View {
                  .keyboardType(.asciiCapable)
                  .textContentType(.password)
                  .textInputAutocapitalization(.never)
@@ -581,39 +461,57 @@ index d171560..5b2fdf6 100644
                  .focused($passwordFocused)
  
                  Button {
-@@ -1039,7 +1084,7 @@ private struct DevicePairingView: View {
-     private func load() { info = CrossDeskRTCBridge.deviceTrustInfo(forDeviceID: deviceID); copied = false }
+@@ -1171,7 +1185,7 @@ private struct PasswordPromptView: View {
+             .disabled(remoteID.contains(":") && password.range(of: "^[A-Za-z0-9]{6}$", options: .regularExpression) == nil)
+             .buttonStyle(.borderedProminent)
+             .tint(Color(uiColor: MobileTheme.primaryFill))
+-            .buttonBorderShape(.roundedRectangle(radius: 10))
++            .compatButtonBorderShape()
+         }
+         .padding(22)
+         .background(MobileTheme.canvas.ignoresSafeArea())
+@@ -1288,7 +1302,7 @@ private struct PencilShortcutSettings: View {
+     }
  }
  
 -private struct ServerSettingsView: View {
 +struct ServerSettingsView: View {
+     @AppStorage(ThemeMode.preference) private var themeMode = ThemeMode.system
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
-     @State private var serverConfigurationExpanded = false
-@@ -1090,10 +1135,10 @@ private struct ServerSettingsView: View {
-                 DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
-                     Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
-                     if usesCustomServer {
--                        LabeledContent(NSLocalizedString("地址", comment: "")) {
-+                        CompatLabeledContent(NSLocalizedString("地址", comment: "")) {
-                             TextField(NSLocalizedString("填写服务器地址", comment: ""), text: $customServerHost)
-                                 .textInputAutocapitalization(.never)
--                                .autocorrectionDisabled()
-+                                .compatAutocorrectionDisabled()
-                                 .keyboardType(.URL)
-                                 .multilineTextAlignment(.trailing)
-                                 .focused($focusedServerField, equals: .host)
-@@ -1101,7 +1146,7 @@ private struct ServerSettingsView: View {
-                                 .onSubmit { focusedServerField = .port }
-                                 .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
-                         }
--                        LabeledContent(NSLocalizedString("端口", comment: "")) {
-+                        CompatLabeledContent(NSLocalizedString("端口", comment: "")) {
-                             TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
-                                 .keyboardType(.numberPad)
-                                 .multilineTextAlignment(.trailing)
-@@ -1161,7 +1206,7 @@ private struct ServerSettingsView: View {
-         .background(Color(.systemGroupedBackground).ignoresSafeArea())
+@@ -1436,10 +1450,10 @@ private struct ServerSettingsView: View {
+             DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
+                 Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
+                 if usesCustomServer {
+-                    LabeledContent(NSLocalizedString("地址", comment: "")) {
++                    CompatLabeledContent(NSLocalizedString("地址", comment: "")) {
+                         TextField(NSLocalizedString("填写服务器地址", comment: ""), text: $customServerHost)
+                             .textInputAutocapitalization(.never)
+-                            .autocorrectionDisabled()
++                            .compatAutocorrectionDisabled()
+                             .keyboardType(.URL)
+                             .multilineTextAlignment(.trailing)
+                             .focused($focusedServerField, equals: .host)
+@@ -1447,7 +1461,7 @@ private struct ServerSettingsView: View {
+                             .onSubmit { focusedServerField = .port }
+                             .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
+                     }
+-                    LabeledContent(NSLocalizedString("端口", comment: "")) {
++                    CompatLabeledContent(NSLocalizedString("端口", comment: "")) {
+                         TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
+                             .keyboardType(.numberPad)
+                             .multilineTextAlignment(.trailing)
+@@ -1460,7 +1474,7 @@ private struct ServerSettingsView: View {
+                     Text(NSLocalizedString("网络代理", comment: ""))
+                     TextField(NSLocalizedString("proxy:8080（留空直连）", comment: ""), text: $proxyAddress)
+                         .textInputAutocapitalization(.never)
+-                        .autocorrectionDisabled()
++                        .compatAutocorrectionDisabled()
+                         .keyboardType(.URL)
+                         .focused($focusedServerField, equals: .proxy)
+                         .submitLabel(.done)
+@@ -1564,7 +1578,7 @@ private struct ServerSettingsView: View {
+         .mobileListBackground()
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
 -        .scrollDismissesKeyboard(.interactively)
@@ -622,10 +520,10 @@ index d171560..5b2fdf6 100644
              KeyboardDismissTapView {
                  focusedServerField = nil
 diff --git a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
-index f3ad5ca..00391e8 100644
+index 0cb74d9..728b967 100644
 --- a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
 +++ b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
-@@ -48,11 +48,21 @@ enum AppOrientation {
+@@ -68,11 +68,19 @@ enum AppOrientation {
          CrossDeskAppDelegate.supportedOrientations = orientations
          guard UIApplication.shared.applicationState == .active else { return }
          for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
@@ -642,8 +540,6 @@ index f3ad5ca..00391e8 100644
 +                    NSLog("CrossDesk orientation update failed: %@", error.localizedDescription)
 +                }
 +            } else {
-+                // iOS 15 fallback: the delegate still returns the mask above;
-+                // request a rotation through the classic API.
 +                let orientation: UIInterfaceOrientation =
 +                    orientations.contains(.landscapeLeft) || orientations.contains(.landscapeRight)
 +                        ? .landscapeRight : .portrait
@@ -653,7 +549,7 @@ index f3ad5ca..00391e8 100644
          }
      }
 diff --git a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift b/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
-index 8dccd80..ba81f4e 100644
+index bb61410..ba39922 100644
 --- a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
 +++ b/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
 @@ -102,7 +102,7 @@ struct RemoteShortcutManager: View {
@@ -664,33 +560,26 @@ index 8dccd80..ba81f4e 100644
 +        NavigationView {
              List {
                  Section {
-                     Text(NSLocalizedString("本地编辑，输入不会发送到远端", comment: "")).font(.footnote).foregroundStyle(.secondary)
-@@ -158,6 +158,7 @@ struct RemoteShortcutManager: View {
+                     Text(NSLocalizedString("本地编辑，输入不会发送到远端", comment: "")).font(.footnote).foregroundStyle(MobileTheme.secondary)
+@@ -162,6 +162,7 @@ struct RemoteShortcutManager: View {
              }
              .sheet(item: $editor) { item in RemoteShortcutEditor(store: store, item: item) }
          }
 +        .navigationViewStyle(.stack)
      }
      private func label(_ item: RemoteShortcut) -> some View {
-         VStack(alignment: .leading, spacing: 3) { Text(item.title); Text(item.chord).font(.caption).foregroundStyle(.secondary) }
-@@ -182,7 +183,7 @@ private struct RemoteShortcutEditor: View {
+         VStack(alignment: .leading, spacing: 3) { Text(item.title); Text(item.chord).font(.caption).foregroundStyle(MobileTheme.secondary) }
+@@ -186,7 +187,7 @@ private struct RemoteShortcutEditor: View {
      }
      private var preview: RemoteShortcut { RemoteShortcut(id: "", name: name, platform: platform, group: "mine", key: key, modifiers: RemoteShortcut.modifierKeys.filter(modifiers.contains)) }
      var body: some View {
 -        NavigationStack {
 +        NavigationView {
              Form {
-                 Section { Text(NSLocalizedString("本地编辑，输入不会发送到远端", comment: "")).font(.footnote).foregroundStyle(.secondary) }
-                 TextField(NSLocalizedString("名称", comment: ""), text: $name)
-@@ -221,5 +222,6 @@ private struct RemoteShortcutEditor: View {
-                 }
-             }
-         }
-+        .navigationViewStyle(.stack)
-     }
- }
+                 Group {
+                     Section { Text(NSLocalizedString("本地编辑，输入不会发送到远端", comment: "")).font(.footnote).foregroundStyle(MobileTheme.secondary) }
 diff --git a/apps/ios/CrossDeskMobile/PrivacyViews.swift b/apps/ios/CrossDeskMobile/PrivacyViews.swift
-index cdadbc9..a833ff3 100644
+index 582de8f..141340b 100644
 --- a/apps/ios/CrossDeskMobile/PrivacyViews.swift
 +++ b/apps/ios/CrossDeskMobile/PrivacyViews.swift
 @@ -5,7 +5,7 @@ struct PrivacyConsentView: View {
@@ -710,7 +599,7 @@ index cdadbc9..a833ff3 100644
      }
  
      private var consentActions: some View {
-@@ -145,7 +146,7 @@ private struct PrivacyAuthorizationView: View {
+@@ -146,7 +147,7 @@ private struct PrivacyAuthorizationView: View {
      var body: some View {
          Form {
              Section {
@@ -720,10 +609,19 @@ index cdadbc9..a833ff3 100644
              } footer: {
                  if !session.hasNetworkConsent {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
-index c6e9000..7d16eff 100644
+index 4dc1aae..f293b37 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
-@@ -393,12 +393,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -573,7 +573,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+     @Published private(set) var disconnectLockRequest: UInt32 = 0
+     @Published var disconnectLockFailed = false
+     private var nextLockRequest: UInt32 = 0
+-    private var lockDeadline = ContinuousClock.now
++    private var lockDeadline = Date.distantPast
+     private var lockTimeout: Task<Void, Never>?
+     @Published private(set) var supportsMicrophone = false
+     @Published private(set) var microphoneRequest: UInt32 = 0
+@@ -651,12 +651,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
      @Published private(set) var signalHasError = false
      private var presenceIsForeground = false
      private var awaitingPresenceSnapshot = true
@@ -740,7 +638,25 @@ index c6e9000..7d16eff 100644
  
      private var bridgeConfiguration: SignalServerConfiguration?
  
-@@ -858,7 +857,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1051,7 +1050,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+         let request = nextLockRequest
+         disconnectLockRequest = request
+         disconnectLockFailed = false
+-        lockDeadline = .now + .seconds(10)
++        lockDeadline = Date().addingTimeInterval(10)
+         lockTimeout = Task { @MainActor [weak self] in
+             do { try await Task.sleep(for: .seconds(10)) } catch { return }
+             self?.finishDisconnectLock(request, accepted: false)
+@@ -1068,7 +1067,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+         lockTimeout?.cancel()
+         lockTimeout = nil
+         disconnectLockRequest = 0
+-        if accepted && .now < lockDeadline { disconnect() }
++        if accepted && Date() < lockDeadline { disconnect() }
+         else { disconnectLockFailed = true }
+     }
+ 
+@@ -1349,7 +1348,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          guard hasNetworkConsent, signalConnected, presenceIsForeground, !awaitingPresenceSnapshot,
                recentConnectionPresence[identifier] == true,
                let updatedAt = presenceUpdatedAt[identifier] else { return false }
@@ -749,7 +665,7 @@ index c6e9000..7d16eff 100644
      }
  
      private var recentDeviceIDs: [String] {
-@@ -867,7 +866,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1358,7 +1357,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
  
      private func refreshRecentConnectionPresence() {
          guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
@@ -758,7 +674,7 @@ index c6e9000..7d16eff 100644
          bridge.requestPresence(remoteIDs: recentDeviceIDs,
                                 subscribe: true)
      }
-@@ -896,9 +895,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1387,9 +1386,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
  
      private func maintainPresence() {
          guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
@@ -770,7 +686,7 @@ index c6e9000..7d16eff 100644
          }
          if !expired.isEmpty {
              var updated = recentConnectionPresence
-@@ -908,7 +907,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1399,7 +1398,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
              }
              recentConnectionPresence = updated
          }
@@ -779,7 +695,7 @@ index c6e9000..7d16eff 100644
              refreshRecentConnectionPresence()
          }
      }
-@@ -1445,7 +1444,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -2200,7 +2199,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
              presenceUpdatedAt = [:]
              awaitingPresenceSnapshot = false
          }
@@ -789,92 +705,239 @@ index c6e9000..7d16eff 100644
          for (remoteID, online) in presence
              where watched.contains(remoteID) || pendingPresenceRemoteID == remoteID {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionView.swift b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
-index 6fdcee2..9656e83 100644
+index 866e312..6da1e66 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionView.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
-@@ -217,7 +217,7 @@ struct RemoteSessionView: View {
+@@ -98,7 +98,7 @@ private struct WindowsUnlockSheet: View {
+     }
+ 
+     var body: some View {
+-        NavigationStack {
++        NavigationView {
+             Form {
+                 Section {
+                     if session.hasWindowsDraft && !session.hasBlankWindowsDraft {
+@@ -107,7 +107,7 @@ private struct WindowsUnlockSheet: View {
+                     }
+                     if !useDraft {
+                         SecureField("Windows 账号密码", text: $password)
+-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
++                            .textInputAutocapitalization(.never).compatAutocorrectionDisabled()
+                             .disabled(blank)
+                         if session.windowsAllowsBlank {
+                             Toggle("此账号未设置密码", isOn: $blank)
+@@ -133,7 +133,8 @@ private struct WindowsUnlockSheet: View {
+                 }
              }
          }
-         .statusBarHidden(isPhone || hasVerticalSystemBar)
--        .persistentSystemOverlays(isPhone ? .hidden : .automatic)
-+        .compatPersistentSystemOverlays(isPhone)
-         .alert(NSLocalizedString("升级提示", comment: ""), isPresented: Binding(
-             get: { !session.privacyScreen.unlockNotice && session.remoteUpdateMessage != nil },
-             set: { if !$0 && !session.privacyScreen.unlockNotice { session.dismissRemoteUpdate() } }
-@@ -332,7 +332,7 @@ struct RemoteSessionView: View {
+-        .presentationDetents([.medium, .large])
++        .navigationViewStyle(.stack)
++        .compatMediumLargeDetents()
+         .onDisappear { password = "" }
+     }
+ }
+@@ -387,7 +388,7 @@ struct RemoteSessionView: View {
+         .onValueChange(of: session.viewOnly) { if !$0 { showViewOnlyNotice = false } }
+         .onPreferenceChange(PrivacyControlFrames.self) { privacyControlFrames = $0 }
+         .statusBarHidden(hideSystemOverlays || hasVerticalSystemBar)
+-        .persistentSystemOverlays(hideSystemOverlays ? .hidden : .automatic)
++        .compatPersistentSystemOverlays(hideSystemOverlays)
+         .sheet(isPresented: Binding(
+             get: { session.windowsUnlockPrompt },
+             set: { if !$0 && session.windowsUnlockPrompt { session.cancelWindowsUnlock() } }
+@@ -556,7 +557,7 @@ struct RemoteSessionView: View {
                          .frame(maxWidth: .infinity, minHeight: 48)
                      Divider().frame(height: 48)
                      Button(NSLocalizedString("锁定", comment: "")) { session.lockPrivacyScreen() }
 -                        .fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 48)
 +                        .font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48)
-                         .disabled(!session.privacyScreen.canLock(at: session.privacyClock))
+                         .disabled(session.viewOnly || !session.privacyScreen.canLock(at: session.privacyClock))
                  }
              }
-@@ -446,7 +446,7 @@ struct RemoteSessionView: View {
-                                     moved: { self.virtualMouseCenter = $0 })
-                 }
+@@ -620,10 +621,7 @@ struct RemoteSessionView: View {
+                     .onTapGesture {
+                         if session.disconnectLockRequest == 0 { disconnectConfirmationVisible = false }
+                     }
+-                ViewThatFits(in: .vertical) {
+-                    disconnectOptions.fixedSize(horizontal: false, vertical: true)
+-                    ScrollView { disconnectOptions }
+-                }
++                ScrollView { disconnectOptions }
+                 .frame(width: min(320, proxy.size.width - 32))
+                 .background(Color(uiColor: MobileTheme.document))
+                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+@@ -1617,31 +1615,45 @@ private struct CrossDeskStatusOrb: View {
+     }
+ }
  
--                FloatingMenuLayout(orbCenter: orbCenter, panelWidth: panelWidth) {
-+                FloatingMenuLayoutCompat(orbCenter: orbCenter, panelWidth: panelWidth) {
-                     if statusMenuVisible {
-                         FloatingSessionMenu(
-                             session: session,
-@@ -1116,6 +1116,7 @@ private struct CrossDeskStatusOrb: View {
- 
- /// Measure the menu before positioning it; no fixed height or later-frame
- /// preference update is needed when changing pages, text size or orientation.
-+@available(iOS 16.0, *)
- private struct FloatingMenuLayout: Layout {
+-/// Measure the menu before positioning it; no fixed height or later-frame
+-/// preference update is needed when changing pages, text size or orientation.
+-private struct FloatingMenuLayout: Layout {
++private struct FloatingMenuSizeKey: PreferenceKey {
++    static var defaultValue: CGSize = .zero
++    static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
++}
++
++/// iOS 15 safe replacement for the former `Layout` implementation.
++private struct FloatingMenuLayout<Content: View>: View {
      let orbCenter: CGPoint
      let panelWidth: CGFloat
-@@ -1186,13 +1187,22 @@ private struct FloatingSessionMenu: View {
-         _displayedFrameSize = State(initialValue: session.frameSize)
++    let content: Content
+ 
+-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews,
+-                     cache: inout ()) -> CGSize {
+-        proposal.replacingUnspecifiedDimensions()
++    init(orbCenter: CGPoint, panelWidth: CGFloat, @ViewBuilder content: () -> Content) {
++        self.orbCenter = orbCenter
++        self.panelWidth = panelWidth
++        self.content = content()
      }
  
--    var body: some View {
+-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
+-                       subviews: Subviews, cache: inout ()) {
+-        guard let menu = subviews.first else { return }
+-        let size = menu.sizeThatFits(ProposedViewSize(
+-            width: panelWidth, height: max(0, bounds.height - 16)))
++    @State private var menuSize: CGSize = .zero
++
++    var body: some View {
++        GeometryReader { geometry in
++            content
++                .background(GeometryReader { proxy in
++                    Color.clear.preference(key: FloatingMenuSizeKey.self, value: proxy.size)
++                })
++                .position(position(in: geometry.size))
++        }
++        .onPreferenceChange(FloatingMenuSizeKey.self) { menuSize = $0 }
++    }
++
++    private func position(in bounds: CGSize) -> CGPoint {
++        let width = max(0, min(panelWidth, bounds.width - 16))
++        let height = menuSize.height
+         let preferredX = orbCenter.x > bounds.width / 2
+-            ? orbCenter.x - 39 - size.width / 2
+-            : orbCenter.x + 39 + size.width / 2
+-        let center = CGPoint(
+-            x: bounds.minX + min(max(preferredX, size.width / 2 + 8),
+-                                bounds.width - size.width / 2 - 8),
+-            y: bounds.minY + min(max(orbCenter.y, size.height / 2 + 8),
+-                                bounds.height - size.height / 2 - 8))
+-        menu.place(at: center, anchor: .center, proposal: ProposedViewSize(size))
++            ? orbCenter.x - 39 - width / 2
++            : orbCenter.x + 39 + width / 2
++        return CGPoint(
++            x: min(max(preferredX, width / 2 + 8), bounds.width - width / 2 - 8),
++            y: min(max(orbCenter.y, height / 2 + 8), bounds.height - height / 2 - 8))
+     }
+ }
+ 
+@@ -1662,27 +1674,49 @@ extension View {
+     }
+ }
+ 
+-private struct PrivacyWarningLayout: Layout {
++private struct PrivacyBannerSizeKey: PreferenceKey {
++    static var defaultValue: CGSize = .zero
++    static func reduce(value: inout CGSize, nextValue: () -> CGSize) { value = nextValue() }
++}
++
++/// iOS 15 safe replacement for the former `Layout` implementation.
++private struct PrivacyWarningLayout<Content: View>: View {
+     let videoBottom: CGFloat?
+     let limit: CGFloat
+     let controls: [CGRect]
++    let content: Content
+ 
+-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+-        proposal.replacingUnspecifiedDimensions()
++    init(videoBottom: CGFloat?, limit: CGFloat, controls: [CGRect], @ViewBuilder content: () -> Content) {
++        self.videoBottom = videoBottom
++        self.limit = limit
++        self.controls = controls
++        self.content = content()
+     }
+ 
+-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+-        guard let banner = subviews.first else { return }
++    @State private var bannerSize: CGSize = .zero
++
++    var body: some View {
++        GeometryReader { geometry in
++            content
++                .background(GeometryReader { proxy in
++                    Color.clear.preference(key: PrivacyBannerSizeKey.self, value: proxy.size)
++                })
++                .position(position(in: geometry.size))
++        }
++        .onPreferenceChange(PrivacyBannerSizeKey.self) { bannerSize = $0 }
++    }
++
++    private func position(in bounds: CGSize) -> CGPoint {
+         let gap: CGFloat = 12
+-        let size = banner.sizeThatFits(ProposedViewSize(width: min(500, max(1, bounds.width - 2 * gap)), height: nil))
+-        let lowest = min(bounds.height, limit) - size.height - gap
+-        let y = videoBottom.map { min($0 + gap, lowest) } ?? lowest
+-        var rect = CGRect(origin: CGPoint(x: (bounds.width - size.width) / 2, y: y), size: size)
+-        for control in controls.sorted(by: { $0.minY > $1.minY }) where rect.intersects(control) {
+-            rect.origin.y = control.minY - rect.height - gap
++        let width = min(500, max(1, bounds.width - 2 * gap))
++        let height = bannerSize.height
++        let lowest = min(bounds.height, limit) - height - gap
++        var y = videoBottom.map { min($0 + gap, lowest) } ?? lowest
++        for control in controls.sorted(by: { $0.minY > $1.minY }) {
++            let rect = CGRect(x: (bounds.width - width) / 2, y: y, width: width, height: height)
++            if rect.intersects(control) { y = control.minY - height - gap }
+         }
+-        banner.place(at: CGPoint(x: bounds.midX, y: bounds.minY + max(0, rect.minY)),
+-                     anchor: .top, proposal: ProposedViewSize(size))
++        return CGPoint(x: bounds.width / 2, y: max(0, y) + height / 2)
+     }
+ }
+ 
+@@ -1751,14 +1785,7 @@ private struct FloatingSessionMenu: View {
+     }
+ 
+     var body: some View {
 -        // Prefer the full natural-height panel. Only use a scrolling body when
 -        // the available safe-area height cannot contain all of its content.
 -        ViewThatFits(in: .vertical) {
--            panel(scrolls: false).fixedSize(horizontal: false, vertical: true)
+-            if page != .files && page != .browser {
+-                panel(scrolls: false).fixedSize(horizontal: false, vertical: true)
+-            }
 -            panel(scrolls: true)
-+    // Prefer the full natural-height panel. Only use a scrolling body when
-+    // the available safe-area height cannot contain all of its content.
-+    // iOS 15 has no ViewThatFits, so it uses the scrolling variant.
-+    private var menuBody: AnyView {
-+        if #available(iOS 16.0, *) {
-+            return AnyView(ViewThatFits(in: .vertical) {
-+                panel(scrolls: false).fixedSize(horizontal: false, vertical: true)
-+                panel(scrolls: true)
-+            })
-+        } else {
-+            return AnyView(panel(scrolls: true))
-         }
-+    }
-+
-+    var body: some View {
-+        menuBody
+-        }
++        panel(scrolls: true)
          .padding(12)
-         .background(Color.white,
-                     in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-@@ -1373,7 +1383,7 @@ private struct FloatingSessionMenu: View {
-                                 .frame(width: 60)
+         .background {
+             RoundedRectangle(cornerRadius: 18, style: .continuous)
+@@ -2136,7 +2163,7 @@ private struct TransferSummary: View {
+                         Text(item.name).lineLimit(1).truncationMode(.middle)
+                         Spacer(minLength: 0)
+                         if let file = item.receivedURL {
+-                            ShareLink(item: file).labelStyle(.iconOnly)
++                            CompatShareLink(item: file) { Image(systemName: "square.and.arrow.up") }
                          }
-                         if let file = session.receivedFileURL {
--                            ShareLink(item: file) {
-+                            CompatShareLink(item: file) {
-                                 Image(systemName: "square.and.arrow.up")
-                             }
-                         }
-@@ -1450,7 +1460,7 @@ private struct FloatingNetworkStatistics: View {
+                     }
+                     .font(.caption2)
+@@ -2362,7 +2389,7 @@ private struct TransferList: View {
+                     } else if let file = item.receivedURL {
+                         Button(NSLocalizedString("保存", comment: "")) { export = item }
+                             .buttonStyle(.bordered).tint(MobileTheme.accent)
+-                        ShareLink(item: file).labelStyle(.iconOnly)
++                        CompatShareLink(item: file) { Image(systemName: "square.and.arrow.up") }
+                     }
+                 }.frame(minHeight: 68)
+                 Divider().padding(.leading, 48)
+@@ -2464,7 +2491,7 @@ private struct FloatingNetworkStatistics: View {
                  trafficRow(NSLocalizedString("音频", comment: ""), statistics: snapshot.report?.audio)
                  trafficRow(NSLocalizedString("数据", comment: ""), statistics: snapshot.report?.data)
                  trafficRow(NSLocalizedString("合计", comment: ""), statistics: snapshot.report?.total)
 -                    .fontWeight(.semibold)
 +                    .font(.caption2.monospacedDigit().weight(.semibold))
-                     .background(Color.blue.opacity(0.07), in: RoundedRectangle(cornerRadius: 5))
+                     .background(MobileTheme.accent.opacity(0.07), in: RoundedRectangle(cornerRadius: 5))
              }
              .font(.caption2.monospacedDigit())
-@@ -1635,7 +1645,7 @@ private struct DisplayResolutionList: View {
+@@ -2655,7 +2682,7 @@ private struct DisplayResolutionList: View {
  
      var body: some View {
          let modes = Set(display.modes).sorted { ($0.width, $0.height) > ($1.width, $1.height) }
@@ -883,16 +946,8 @@ index 6fdcee2..9656e83 100644
              List(modes, id: \.self) { mode in
                  Button {
                      select(mode)
-@@ -1659,6 +1669,7 @@ private struct DisplayResolutionList: View {
-                 }
-             }
-         }
-+        .navigationViewStyle(.stack)
-     }
- }
- 
 diff --git a/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift b/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift
-index 4f96787..efb4d98 100644
+index 7f4b621..b258b37 100644
 --- a/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift
 +++ b/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift
 @@ -82,7 +82,7 @@ struct ThirdPartyLicensesView: View {
@@ -901,10 +956,10 @@ index 4f96787..efb4d98 100644
              Section {
 -                LabeledContent(NSLocalizedString("版本", comment: ""), value: appUpdates.currentVersion)
 +                CompatLabeledContent(NSLocalizedString("版本", comment: ""), value: appUpdates.currentVersion)
+                 Button(NSLocalizedString("复制诊断 ID", comment: "")) { session.copyDiagnostics(lastFailure: false) }
+                 Button(NSLocalizedString("复制最近故障信息", comment: "")) { session.copyDiagnostics(lastFailure: true) }
                  if appUpdates.updateAvailable, let appStoreURL = appUpdates.appStoreURL {
-                     Link(destination: appStoreURL) {
-                         HStack {
-@@ -214,7 +214,7 @@ private struct SourceCodeView: View {
+@@ -221,7 +221,7 @@ private struct SourceCodeView: View {
          List {
              Section(NSLocalizedString("本版本源码与构建说明", comment: "")) {
                  if let source = SourceMetadata.bundled {
@@ -913,7 +968,7 @@ index 4f96787..efb4d98 100644
                          .textSelection(.enabled)
                      if source.isModified {
                          Text(NSLocalizedString("开发版本包含尚未发布的修改，以下链接为基础版本源码。", comment: ""))
-@@ -243,9 +243,9 @@ private struct ComponentLicenseView: View {
+@@ -251,9 +251,9 @@ private struct ComponentLicenseView: View {
      var body: some View {
          List {
              Section {
@@ -927,16 +982,16 @@ index 4f96787..efb4d98 100644
                      Link(NSLocalizedString("构建配方与项目补丁", comment: ""), destination: buildSourceURL)
 diff --git a/apps/ios/CrossDeskMobile/iOS15Compat.swift b/apps/ios/CrossDeskMobile/iOS15Compat.swift
 new file mode 100644
-index 0000000..5d545e4
+index 0000000..fc81ed4
 --- /dev/null
 +++ b/apps/ios/CrossDeskMobile/iOS15Compat.swift
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,253 @@
 +import SwiftUI
 +import UIKit
 +
-+// Compatibility helpers for the iOS 15 deployment target. The SDK APIs below
-+// are still used when running on iOS 16+, while older systems get equivalent
-+// behavior built from iOS 15 primitives.
++// Compatibility helpers for the iOS 15 deployment target. SDK APIs below are
++// used when running on iOS 16+, while older systems get equivalent behavior
++// built from iOS 15 primitives.
 +
 +extension View {
 +    @ViewBuilder
@@ -958,9 +1013,9 @@ index 0000000..5d545e4
 +    }
 +
 +    @ViewBuilder
-+    func compatToolbarGroupedBackground() -> some View {
++    func compatToolbarBackground(_ color: Color) -> some View {
 +        if #available(iOS 16.0, *) {
-+            self.toolbarBackground(Color(.systemGroupedBackground), for: .navigationBar)
++            self.toolbarBackground(color, for: .navigationBar)
 +                .toolbarBackground(.visible, for: .navigationBar)
 +        } else {
 +            self
@@ -1008,7 +1063,15 @@ index 0000000..5d545e4
 +        if #available(iOS 16.0, *) {
 +            self.persistentSystemOverlays(hidden ? .hidden : .automatic)
 +        } else {
-+            // No public equivalent on iOS 15; the home indicator remains native.
++            self
++        }
++    }
++
++    @ViewBuilder
++    func compatButtonBorderShape() -> some View {
++        if #available(iOS 16.0, *) {
++            self.buttonBorderShape(.roundedRectangle(radius: 10))
++        } else {
 +            self
 +        }
 +    }
@@ -1082,7 +1145,6 @@ index 0000000..5d545e4
 +    }
 +}
 +
-+/// iOS 15 replacement for the iOS 16 `Layout`-based floating menu placement.
 +private struct FloatingMenuSizeKey: PreferenceKey {
 +    static var defaultValue: CGSize = .zero
 +    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
@@ -1090,6 +1152,7 @@ index 0000000..5d545e4
 +    }
 +}
 +
++/// iOS 15 replacement for the iOS 16 `Layout`-based floating menu placement.
 +struct FloatingMenuLayoutCompat<Content: View>: View {
 +    let orbCenter: CGPoint
 +    let panelWidth: CGFloat
@@ -1097,8 +1160,7 @@ index 0000000..5d545e4
 +
 +    @State private var menuSize: CGSize = .zero
 +
-+    init(orbCenter: CGPoint, panelWidth: CGFloat,
-+         @ViewBuilder content: () -> Content) {
++    init(orbCenter: CGPoint, panelWidth: CGFloat, @ViewBuilder content: () -> Content) {
 +        self.orbCenter = orbCenter
 +        self.panelWidth = panelWidth
 +        self.content = content()
@@ -1127,11 +1189,61 @@ index 0000000..5d545e4
 +        )
 +    }
 +}
++
++private struct PrivacyBannerSizeKey: PreferenceKey {
++    static var defaultValue: CGSize = .zero
++    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
++        value = nextValue()
++    }
++}
++
++/// iOS 15 replacement for the iOS 16 `Layout`-based privacy warning banner.
++struct PrivacyWarningLayoutCompat<Content: View>: View {
++    let videoBottom: CGFloat?
++    let limit: CGFloat
++    let controls: [CGRect]
++    let content: Content
++
++    @State private var bannerSize: CGSize = .zero
++
++    init(videoBottom: CGFloat?, limit: CGFloat, controls: [CGRect], @ViewBuilder content: () -> Content) {
++        self.videoBottom = videoBottom
++        self.limit = limit
++        self.controls = controls
++        self.content = content()
++    }
++
++    var body: some View {
++        GeometryReader { geometry in
++            content
++                .background(GeometryReader { proxy in
++                    Color.clear.preference(key: PrivacyBannerSizeKey.self, value: proxy.size)
++                })
++                .position(bannerPosition(in: geometry.size))
++        }
++        .onPreferenceChange(PrivacyBannerSizeKey.self) { bannerSize = $0 }
++    }
++
++    private func bannerPosition(in bounds: CGSize) -> CGPoint {
++        let gap: CGFloat = 12
++        let width = min(500, max(1, bounds.width - 2 * gap))
++        let height = bannerSize.height
++        let lowest = min(bounds.height, limit) - height - gap
++        var y = videoBottom.map { min($0 + gap, lowest) } ?? lowest
++        for control in controls.sorted(by: { $0.minY > $1.minY }) {
++            let frame = CGRect(x: (bounds.width - width) / 2, y: y, width: width, height: height)
++            if frame.intersects(control) {
++                y = control.minY - height - gap
++            }
++        }
++        return CGPoint(x: bounds.width / 2, y: max(0, y) + height / 2)
++    }
++}
 diff --git a/apps/ios/README.md b/apps/ios/README.md
-index 123f09c..d3c85b0 100644
+index ff23481..7db98f5 100644
 --- a/apps/ios/README.md
 +++ b/apps/ios/README.md
-@@ -61,7 +61,7 @@ or simulator check alone does not establish long-duration background behavior.
+@@ -101,7 +101,7 @@ or simulator check alone does not establish long-duration background behavior.
  
  - Xcode 16 or newer
  - Xmake 3.1.1 or newer available on `PATH` (or selected with `XMAKE_BIN`)
