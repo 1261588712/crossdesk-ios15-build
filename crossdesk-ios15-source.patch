@@ -180,7 +180,7 @@ index 0a512af..b7e09f6 100644
                  completion(nil)
                  return
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index ce017e6..bdd405a 100644
+index ce017e6..4d3954f 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -470,7 +470,19 @@ index ce017e6..bdd405a 100644
          }
          .padding(22)
          .background(MobileTheme.canvas.ignoresSafeArea())
-@@ -1288,7 +1302,7 @@ private struct PencilShortcutSettings: View {
+@@ -1231,11 +1245,6 @@ struct SettingsSegments: UIViewRepresentable {
+         control.isEnabled = context.environment.isEnabled
+     }
+ 
+-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Control, context: Context) -> CGSize? {
+-        guard let width = proposal.width, width.isFinite else { return nil }
+-        return CGSize(width: width, height: uiView.intrinsicContentSize.height)
+-    }
+-
+     final class Control: UISegmentedControl {
+         private var labels: [String] = []
+         private var minimumWidthForEqualSegments: CGFloat = 0
+@@ -1288,7 +1297,7 @@ private struct PencilShortcutSettings: View {
      }
  }
  
@@ -479,7 +491,7 @@ index ce017e6..bdd405a 100644
      @AppStorage(ThemeMode.preference) private var themeMode = ThemeMode.system
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
-@@ -1436,10 +1450,10 @@ private struct ServerSettingsView: View {
+@@ -1436,10 +1445,10 @@ private struct ServerSettingsView: View {
              DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
                  Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
                  if usesCustomServer {
@@ -492,7 +504,7 @@ index ce017e6..bdd405a 100644
                              .keyboardType(.URL)
                              .multilineTextAlignment(.trailing)
                              .focused($focusedServerField, equals: .host)
-@@ -1447,7 +1461,7 @@ private struct ServerSettingsView: View {
+@@ -1447,7 +1456,7 @@ private struct ServerSettingsView: View {
                              .onSubmit { focusedServerField = .port }
                              .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
                      }
@@ -501,7 +513,7 @@ index ce017e6..bdd405a 100644
                          TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
                              .keyboardType(.numberPad)
                              .multilineTextAlignment(.trailing)
-@@ -1460,7 +1474,7 @@ private struct ServerSettingsView: View {
+@@ -1460,7 +1469,7 @@ private struct ServerSettingsView: View {
                      Text(NSLocalizedString("网络代理", comment: ""))
                      TextField(NSLocalizedString("proxy:8080（留空直连）", comment: ""), text: $proxyAddress)
                          .textInputAutocapitalization(.never)
@@ -510,7 +522,7 @@ index ce017e6..bdd405a 100644
                          .keyboardType(.URL)
                          .focused($focusedServerField, equals: .proxy)
                          .submitLabel(.done)
-@@ -1564,7 +1578,7 @@ private struct ServerSettingsView: View {
+@@ -1564,7 +1573,7 @@ private struct ServerSettingsView: View {
          .mobileListBackground()
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
@@ -520,9 +532,18 @@ index ce017e6..bdd405a 100644
              KeyboardDismissTapView {
                  focusedServerField = nil
 diff --git a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
-index 0cb74d9..728b967 100644
+index 0cb74d9..16eb4ff 100644
 --- a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
 +++ b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
+@@ -19,7 +19,7 @@ enum SessionOrientation: String, Codable {
+         let scene = UIApplication.shared.connectedScenes
+             .compactMap { $0 as? UIWindowScene }
+             .first { $0.activationState == .foregroundActive && $0.keyWindow != nil }
+-        switch scene?.effectiveGeometry.interfaceOrientation {
++        switch scene?.interfaceOrientation {
+         case .landscapeLeft: return .landscapeLeft
+         case .landscapeRight: return .landscapeRight
+         default: return .portrait
 @@ -68,11 +68,19 @@ enum AppOrientation {
          CrossDeskAppDelegate.supportedOrientations = orientations
          guard UIApplication.shared.applicationState == .active else { return }
@@ -548,6 +569,123 @@ index 0cb74d9..728b967 100644
              }
          }
      }
+diff --git a/apps/ios/CrossDeskMobile/GamePadView.swift b/apps/ios/CrossDeskMobile/GamePadView.swift
+index 992bcca..3dc0f95 100644
+--- a/apps/ios/CrossDeskMobile/GamePadView.swift
++++ b/apps/ios/CrossDeskMobile/GamePadView.swift
+@@ -27,7 +27,7 @@ struct GamePadView: UIViewRepresentable {
+     static func dismantleUIView(_ view: GamePadSurface, coordinator: ()) { view.releaseInput() }
+ }
+ 
+-final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
++final class GamePadSurface: UIView {
+     private struct Control: Decodable {
+         let id: Int, key: Int, size: Int
+         let x: CGFloat, y: CGFloat, radius: CGFloat
+@@ -44,6 +44,7 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+     private static let stickID = 1
+     fileprivate static let lookID = 2
+     private let hint = UILabel()
++    @available(iOS 16.0, *)
+     private lazy var controlMenu = UIEditMenuInteraction(delegate: self)
+     private let store = UserDefaults.standard
+     private let done = UIButton(type: .system), profiles = UIButton(type: .system),
+@@ -103,7 +104,9 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+         hint.textColor = .white
+         hint.backgroundColor = UIColor(white: 0.15, alpha: 0.7)
+         addSubview(hint)
+-        addInteraction(controlMenu)
++        if #available(iOS 16.0, *) {
++            addInteraction(controlMenu)
++        }
+         updateTools()
+     }
+     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+@@ -246,8 +249,47 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+         present(alert)
+     }
+     private func editControl(_ c: Control) {
+-        controlMenu.presentEditMenu(
+-            with: UIEditMenuConfiguration(identifier: NSNumber(value: c.id), sourcePoint: c.center))
++        if #available(iOS 16.0, *) {
++            controlMenu.presentEditMenu(
++                with: UIEditMenuConfiguration(identifier: NSNumber(value: c.id), sourcePoint: c.center))
++        } else {
++            presentLegacyEditMenu(for: c)
++        }
++    }
++
++    @available(iOS, introduced: 15.0, obsoleted: 16.0)
++    private func presentLegacyEditMenu(for c: Control) {
++        guard let layout else { return }
++        let id = c.id
++        let sheet = UIAlertController(title: name(c.key) + " · \(c.size)%", message: nil, preferredStyle: .actionSheet)
++        sheet.addAction(UIAlertAction(title: tr("调整大小"), style: .default) { [weak self] _ in self?.resizeControl(c) })
++        if id == Self.stickID {
++            for (i, arrow) in ["↑", "←", "↓", "→"].enumerated() {
++                let title = arrow + "   " + name(layout.dirs[i])
++                let sub = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
++                for item in keyMenu("direction", id: i, current: layout.dirs[i]).children {
++                    if let action = item as? UIAction {
++                        sub.addAction(UIAlertAction(title: action.title, style: .default) { _ in action.handler(action) })
++                    }
++                }
++                sub.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
++                sheet.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in self?.present(sub, animated: true) })
++            }
++        } else {
++            let sub = UIAlertController(title: tr("编辑") + " · " + name(c.key), message: nil, preferredStyle: .actionSheet)
++            for item in keyMenu("bind", id: id, current: c.key).children {
++                if let action = item as? UIAction {
++                    sub.addAction(UIAlertAction(title: action.title, style: .default) { _ in action.handler(action) })
++                }
++            }
++            sub.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
++            sheet.addAction(UIAlertAction(title: tr("编辑") + " · " + name(c.key), style: .default) { [weak self] _ in self?.present(sub, animated: true) })
++        }
++        sheet.addAction(UIAlertAction(title: tr("删除"), style: .destructive) { [weak self] _ in self?.apply("remove", id: id) })
++        sheet.addAction(UIAlertAction(title: tr("取消"), style: .cancel))
++        sheet.popoverPresentationController?.sourceView = self
++        sheet.popoverPresentationController?.sourceRect = CGRect(x: c.center.x, y: c.center.y, width: 1, height: 1)
++        present(sheet, animated: true)
+     }
+     private func resizeControl(_ c: Control) {
+         guard let layout else { return }
+@@ -270,33 +312,7 @@ final class GamePadSurface: UIView, UIEditMenuInteractionDelegate {
+         alert.addAction(save)
+         present(alert)
+     }
+-    func editMenuInteraction(
+-        _ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
+-        suggestedActions: [UIMenuElement]
+-    ) -> UIMenu? {
+-        guard let id = (configuration.identifier as? NSNumber)?.intValue, let layout,
+-            let c = layout.controls.first(where: { $0.id == id })
+-        else { return nil }
+-        let resize = UIAction(title: tr("调整大小") + " · \(c.size)%") { [weak self] _ in self?.resizeControl(c) }
+-        let remove = UIAction(title: tr("删除"), attributes: .destructive) { [weak self] _ in
+-            self?.apply("remove", id: id)
+-        }
+-        if id == Self.stickID {
+-            let rows: [UIMenuElement] = ["↑", "←", "↓", "→"].enumerated().map { i, arrow in
+-                UIMenu(
+-                    title: arrow + "   " + name(layout.dirs[i]),
+-                    children: keyMenu("direction", id: i, current: layout.dirs[i]).children)
+-            }
+-            return UIMenu(children: [resize] + rows + [remove])
+-        }
+-        return UIMenu(children: [
+-            resize,
+-            UIMenu(
+-                title: tr("编辑") + " · " + name(c.key),
+-                children: keyMenu("bind", id: id, current: c.key).children),
+-            remove,
+-        ])
+-    }
++
+     override func layoutSubviews() {
+         super.layoutSubviews()
+         if bounds.size != previousSize {
 diff --git a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift b/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
 index bb61410..ba39922 100644
 --- a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
@@ -578,6 +716,19 @@ index bb61410..ba39922 100644
              Form {
                  Group {
                      Section { Text(NSLocalizedString("本地编辑，输入不会发送到远端", comment: "")).font(.footnote).foregroundStyle(MobileTheme.secondary) }
+diff --git a/apps/ios/CrossDeskMobile/MobileTheme.swift b/apps/ios/CrossDeskMobile/MobileTheme.swift
+index ded37a5..246d9d3 100644
+--- a/apps/ios/CrossDeskMobile/MobileTheme.swift
++++ b/apps/ios/CrossDeskMobile/MobileTheme.swift
+@@ -69,7 +69,7 @@ enum MobileTheme {
+ 
+ extension View {
+     func mobileListBackground() -> some View {
+-        scrollContentBackground(.hidden)
++        compatScrollContentBackgroundHidden()
+             .background(MobileTheme.canvas.ignoresSafeArea())
+     }
+ }
 diff --git a/apps/ios/CrossDeskMobile/PrivacyViews.swift b/apps/ios/CrossDeskMobile/PrivacyViews.swift
 index 582de8f..141340b 100644
 --- a/apps/ios/CrossDeskMobile/PrivacyViews.swift
@@ -609,7 +760,7 @@ index 582de8f..141340b 100644
              } footer: {
                  if !session.hasNetworkConsent {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
-index 4dc1aae..f293b37 100644
+index 4dc1aae..0e5fde1 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
 @@ -573,7 +573,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
@@ -638,15 +789,18 @@ index 4dc1aae..f293b37 100644
  
      private var bridgeConfiguration: SignalServerConfiguration?
  
-@@ -1051,7 +1050,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1051,9 +1050,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          let request = nextLockRequest
          disconnectLockRequest = request
          disconnectLockFailed = false
 -        lockDeadline = .now + .seconds(10)
 +        lockDeadline = Date().addingTimeInterval(10)
          lockTimeout = Task { @MainActor [weak self] in
-             do { try await Task.sleep(for: .seconds(10)) } catch { return }
+-            do { try await Task.sleep(for: .seconds(10)) } catch { return }
++            do { try await Task.sleep(nanoseconds: 10_000_000_000) } catch { return }
              self?.finishDisconnectLock(request, accepted: false)
+         }
+         bridge.requestDisconnectLock(request)
 @@ -1068,7 +1067,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          lockTimeout?.cancel()
          lockTimeout = nil
@@ -705,7 +859,7 @@ index 4dc1aae..f293b37 100644
          for (remoteID, online) in presence
              where watched.contains(remoteID) || pendingPresenceRemoteID == remoteID {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionView.swift b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
-index 866e312..6da1e66 100644
+index 866e312..b871647 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionView.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionView.swift
 @@ -98,7 +98,7 @@ private struct WindowsUnlockSheet: View {
@@ -736,6 +890,15 @@ index 866e312..6da1e66 100644
          .onDisappear { password = "" }
      }
  }
+@@ -218,7 +219,7 @@ struct RemoteSessionView: View {
+                         }
+                             .frame(width: videoRect.width,
+                                    height: videoRect.height)
+-                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { videoBottom = $0 }
++                            .compatOnGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { videoBottom = $0 }
+                             .position(x: videoRect.midX, y: videoRect.midY)
+                             .scaleEffect(viewport.scale, anchor: .center)
+                             .offset(x: viewport.offset.width + (mouseLayout?.pan.width ?? 0),
 @@ -387,7 +388,7 @@ struct RemoteSessionView: View {
          .onValueChange(of: session.viewOnly) { if !$0 { showViewOnlyNotice = false } }
          .onPreferenceChange(PrivacyControlFrames.self) { privacyControlFrames = $0 }
@@ -766,6 +929,15 @@ index 866e312..6da1e66 100644
                  .frame(width: min(320, proxy.size.width - 32))
                  .background(Color(uiColor: MobileTheme.document))
                  .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+@@ -922,7 +920,7 @@ struct RemoteSessionView: View {
+                 .frame(width: panelSize.width, height: panelSize.height)
+                 .reportPrivacyControlFrame()
+                 .background(RemoteKeyboardPanelFrame(geometry: keyboardGeometry))
+-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in
++                .compatOnGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in
+                     keyboardGeometry.refreshCoveredFrames()
+                 }
+                 .onDisappear { keyboardGeometry.refreshCoveredFrames() }
 @@ -1617,31 +1615,45 @@ private struct CrossDeskStatusOrb: View {
      }
  }
@@ -910,6 +1082,17 @@ index 866e312..6da1e66 100644
          .padding(12)
          .background {
              RoundedRectangle(cornerRadius: 18, style: .continuous)
+@@ -1883,8 +1910,8 @@ private struct FloatingSessionMenu: View {
+                 Text(NSLocalizedString("仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。", comment: ""))
+                     .font(.caption).foregroundStyle(MobileTheme.secondary)
+                     .fixedSize(horizontal: false, vertical: true)
+-                TextField(NSLocalizedString("要发送到远端的文本", comment: ""), text: $clipboardDraft, axis: .vertical)
+-                    .lineLimit(2...4).textFieldStyle(.roundedBorder)
++                TextField(NSLocalizedString("要发送到远端的文本", comment: ""), text: $clipboardDraft)
++                    .lineLimit(4).textFieldStyle(.roundedBorder)
+                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                     Button(NSLocalizedString("从本机粘贴", comment: "")) {
+                         if let text = session.localClipboardText() { clipboardDraft = text }
 @@ -2136,7 +2163,7 @@ private struct TransferSummary: View {
                          Text(item.name).lineLimit(1).truncationMode(.middle)
                          Spacer(minLength: 0)
@@ -982,10 +1165,10 @@ index 7f4b621..b258b37 100644
                      Link(NSLocalizedString("构建配方与项目补丁", comment: ""), destination: buildSourceURL)
 diff --git a/apps/ios/CrossDeskMobile/iOS15Compat.swift b/apps/ios/CrossDeskMobile/iOS15Compat.swift
 new file mode 100644
-index 0000000..fc81ed4
+index 0000000..72e6c52
 --- /dev/null
 +++ b/apps/ios/CrossDeskMobile/iOS15Compat.swift
-@@ -0,0 +1,253 @@
+@@ -0,0 +1,308 @@
 +import SwiftUI
 +import UIKit
 +
@@ -1073,6 +1256,61 @@ index 0000000..fc81ed4
 +            self.buttonBorderShape(.roundedRectangle(radius: 10))
 +        } else {
 +            self
++        }
++    }
++
++    @ViewBuilder
++    func compatScrollContentBackgroundHidden() -> some View {
++        if #available(iOS 16.0, *) {
++            self.scrollContentBackground(.hidden)
++        } else {
++            self
++        }
++    }
++}
++
++private struct CompatFrameKeyCGFloat: PreferenceKey {
++    static var defaultValue: CGRect = .zero
++    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
++}
++
++private struct CompatFrameKeyRect: PreferenceKey {
++    static var defaultValue: CGRect = .zero
++    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
++}
++
++extension View {
++    @ViewBuilder
++    func compatOnGeometryChange(
++        for _: CGFloat.Type,
++        transform: @escaping (GeometryProxy) -> CGFloat,
++        action: @escaping (CGFloat) -> Void
++    ) -> some View {
++        if #available(iOS 16.0, *) {
++            self.onGeometryChange(for: CGFloat.self, transform: transform, action: action)
++        } else {
++            self.background(
++                GeometryReader { proxy in
++                    Color.clear.preference(key: CompatFrameKeyCGFloat.self, value: proxy.frame(in: .global))
++                }
++            ).onPreferenceChange(CompatFrameKeyCGFloat.self) { rect in action(rect.maxY) }
++        }
++    }
++
++    @ViewBuilder
++    func compatOnGeometryChange(
++        for _: CGRect.Type,
++        transform: @escaping (GeometryProxy) -> CGRect,
++        action: @escaping (CGRect) -> Void
++    ) -> some View {
++        if #available(iOS 16.0, *) {
++            self.onGeometryChange(for: CGRect.self, transform: transform, action: action)
++        } else {
++            self.background(
++                GeometryReader { proxy in
++                    Color.clear.preference(key: CompatFrameKeyRect.self, value: proxy.frame(in: .global))
++                }
++            ).onPreferenceChange(CompatFrameKeyRect.self) { rect in action(rect) }
 +        }
 +    }
 +}
