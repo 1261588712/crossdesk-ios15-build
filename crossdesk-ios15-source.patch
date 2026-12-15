@@ -179,6 +179,19 @@ index 0a512af..b7e09f6 100644
                    let url = lookupURL(appStoreID: appStoreID, country: country) else {
                  completion(nil)
                  return
+diff --git a/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h b/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h
+index d0d676f..86efa3a 100644
+--- a/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h
++++ b/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h
+@@ -28,7 +28,7 @@ class MicrophoneInput : public mobile_controller::MicrophoneSamples {
+     @synchronized (session) {
+       if (![session setCategory:AVAudioSessionCategoryPlayAndRecord mode:AVAudioSessionModeDefault
+                         options:AVAudioSessionCategoryOptionDefaultToSpeaker |
+-                                AVAudioSessionCategoryOptionAllowBluetoothHFP |
++                                /* HFP option (iOS 16+); numeric bit for iOS 15 SDK compat */ (AVAudioSessionCategoryOptions)(1 << 4) |
+                                 AVAudioSessionCategoryOptionMixWithOthers error:nil]) return false;
+       duplex_ = true;
+       if (![session setActive:YES error:nil]) return false;
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
 index ce017e6..4d3954f 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
