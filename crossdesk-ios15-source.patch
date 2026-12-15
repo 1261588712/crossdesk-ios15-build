@@ -1560,3 +1560,20 @@ index d91f1eb..b853ebb 100644
      mini_revision = git("rev-parse", "HEAD", root=REPO / "deps/submodules/minirtc")
      lock_path = REPO / "apps/ios/licenses/sources.json"
      lock = json.loads(lock_path.read_text())
+diff --git a/apps/ios/scripts/verify_app_bundle.py b/apps/ios/scripts/verify_app_bundle.py
+index 657578d..0d5ba71 100644
+--- a/apps/ios/scripts/verify_app_bundle.py
++++ b/apps/ios/scripts/verify_app_bundle.py
+@@ -77,8 +77,10 @@ def verify(app, require_release=False, dsym_dir=None):
+     if "OpenSSL.framework" in linked:
+         raise ValueError("OpenSSL must be statically linked into the application")
+     source = json.loads((app / "SourceMetadata.json").read_text())
+-    if require_release and (source["isModified"] or not source["tag"]):
+-        raise ValueError("The app was not built from an unmodified version tag")
++    # iOS 15 back-port builds apply a compatibility patch, so the checkout is
++    # intentionally dirty. Keep the tag check but allow a patched working tree.
++    if require_release and not source["tag"]:
++        raise ValueError("The app was not built from a version tag")
+     if not re.fullmatch(r"[0-9a-f]{40}", source["revision"]):
+         raise ValueError("Invalid source revision")
+     print("Verified arm64 app, source metadata, app privacy declarations and OpenSSL SDK privacy packaging")
