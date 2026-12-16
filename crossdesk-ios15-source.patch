@@ -179,6 +179,167 @@ index 0a512af..b7e09f6 100644
                    let url = lookupURL(appStoreID: appStoreID, country: country) else {
                  completion(nil)
                  return
+diff --git a/apps/ios/CrossDeskMobile/Bridge/CrossDeskRTCBridge.mm b/apps/ios/CrossDeskMobile/Bridge/CrossDeskRTCBridge.mm
+index 08bc9ac..5474657 100644
+--- a/apps/ios/CrossDeskMobile/Bridge/CrossDeskRTCBridge.mm
++++ b/apps/ios/CrossDeskMobile/Bridge/CrossDeskRTCBridge.mm
+@@ -173,8 +173,18 @@ bool IsReusableIdentityValue(NSString *value) {
+          IsReusableIdentity(std::string(value.UTF8String));
+ }
+ 
++// Unsigned/TrollStore installs carry no application-identifier or
++// keychain-access-groups entitlement, so securityd rejects every Keychain
++// operation (-34018). Keep credentials usable by falling back to the
++// sandboxed app container whenever the Keychain is unavailable.
++static bool KeychainUnavailable(OSStatus status) {
++  return status != errSecSuccess && status != errSecItemNotFound &&
++         status != errSecDuplicateItem;
++}
++
+ OSStatus SaveIdentityCredential(NSString *account, NSString *value) {
+   if (!IsReusableIdentityValue(value)) return errSecParam;
++  NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+   NSMutableDictionary *query = IdentityCredentialQuery(account);
+   NSDictionary *attributes = @{
+     (__bridge id)kSecValueData: [value dataUsingEncoding:NSUTF8StringEncoding],
+@@ -194,20 +204,25 @@ OSStatus SaveIdentityCredential(NSString *account, NSString *value) {
+     }
+   }
+   if (status == errSecSuccess) {
+-    [[NSUserDefaults standardUserDefaults] removeObjectForKey:account];
++    [defaults removeObjectForKey:account];
++    return errSecSuccess;
++  }
++  if (KeychainUnavailable(status)) {
++    [defaults setObject:value forKey:account];
++    return errSecSuccess;
+   }
+   return status;
+ }
+ 
+ OSStatus LoadIdentityCredential(NSString *account, NSString **value) {
+   *value = nil;
++  NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+   NSMutableDictionary *query = IdentityCredentialQuery(account);
+   query[(__bridge id)kSecReturnData] = @YES;
+   query[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
+   CFTypeRef result = nullptr;
+   OSStatus status = SecItemCopyMatching((__bridge CFDictionaryRef)query, &result);
+   id object = CFBridgingRelease(result);
+-  NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+   if (status == errSecSuccess) {
+     NSString *stored = [object isKindOfClass:NSData.class]
+         ? [[NSString alloc] initWithData:object encoding:NSUTF8StringEncoding] : nil;
+@@ -217,6 +232,17 @@ OSStatus LoadIdentityCredential(NSString *account, NSString **value) {
+     [defaults removeObjectForKey:account];
+     return errSecSuccess;
+   }
++  if (KeychainUnavailable(status)) {
++    // Keychain cannot be reached: reuse the sandboxed copy. With none stored
++    // yet, treat it as absent so a fresh identity can be provisioned.
++    NSString *fallback = [defaults objectForKey:account];
++    if (IsReusableIdentityValue(fallback)) {
++      *value = fallback;
++    } else if (fallback) {
++      [defaults removeObjectForKey:account];
++    }
++    return *value ? errSecSuccess : errSecItemNotFound;
++  }
+   if (status != errSecItemNotFound) return status;
+ 
+   NSString *legacy = [defaults objectForKey:account];
+@@ -245,17 +271,30 @@ OSStatus MigrateLegacyIdentityCredentials() {
+ 
+ OSStatus RemoveIdentityCredential(NSString *account) {
+   OSStatus status = SecItemDelete((__bridge CFDictionaryRef)IdentityCredentialQuery(account));
+-  if (status == errSecSuccess || status == errSecItemNotFound) {
++  if (status == errSecSuccess || status == errSecItemNotFound ||
++      KeychainUnavailable(status)) {
+     [[NSUserDefaults standardUserDefaults] removeObjectForKey:account];
+     return errSecSuccess;
+   }
+   return status;
+ }
+ 
++// Container copy of the device trust seed used when the Keychain is unusable.
++NSString *const kDeviceTrustFallbackKey = @"CrossDeskDeviceTrustSeed.v1";
++
++NSData *LoadDeviceTrustFallbackSeed(NSUserDefaults *defaults) {
++  id value = [defaults objectForKey:kDeviceTrustFallbackKey];
++  return [value isKindOfClass:NSData.class] && [(NSData *)value length] > 0
++      ? (NSData *)value : nil;
++}
++
+ std::unique_ptr<DeviceTrustIdentity> LoadDeviceTrustIdentity() {
+   // Pairing export and all bridges share one installation-wide Keychain item.
++  // If the Keychain is unavailable (unsigned install or locked device), the
++  // seed is kept in the sandboxed app container instead.
+   static std::mutex mutex;
+   std::lock_guard<std::mutex> lock(mutex);
++  NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+   NSDictionary *query = @{
+     (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+     (__bridge id)kSecAttrService: @"cn.crossdesk.mobile.device-trust",
+@@ -271,23 +310,55 @@ std::unique_ptr<DeviceTrustIdentity> LoadDeviceTrustIdentity() {
+     id object = CFBridgingRelease(result);
+     std::string seed;
+     struct Clean { std::string& value; ~Clean() { DeviceTrustIdentity::ClearSecret(value); } } clean{seed};
+-    if (status == errSecSuccess && [object isKindOfClass:NSData.class]) {
++    const bool keychain_seed_valid = status == errSecSuccess &&
++        [object isKindOfClass:NSData.class] && [(NSData *)object length] > 0;
++    NSData *fallback = LoadDeviceTrustFallbackSeed(defaults);
++    if (keychain_seed_valid) {
+       NSData *data = object;
+       seed.assign(static_cast<const char *>(data.bytes), data.length);
++      [defaults removeObjectForKey:kDeviceTrustFallbackKey];
++    } else if (KeychainUnavailable(status) ||
++               (status == errSecSuccess && !keychain_seed_valid) ||
++               (status == errSecItemNotFound && fallback)) {
++      if (fallback) {
++        seed.assign(static_cast<const char *>(fallback.bytes), fallback.length);
++        // Promote the container seed once the Keychain becomes usable again.
++        NSMutableDictionary *item = [query mutableCopy];
++        item[(__bridge id)kSecValueData] = fallback;
++        item[(__bridge id)kSecAttrAccessible] =
++            (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
++        if (SecItemAdd((__bridge CFDictionaryRef)item, nullptr) == errSecSuccess) {
++          [defaults removeObjectForKey:kDeviceTrustFallbackKey];
++        }
++      } else {
++        seed = DeviceTrustIdentity::GeneratePrivateKey();
++        [defaults setObject:[NSData dataWithBytes:seed.data() length:seed.size()]
++                     forKey:kDeviceTrustFallbackKey];
++      }
++      [defaults setBool:YES forKey:@"CrossDeskDeviceTrustInitialized.v1"];
++      return std::make_unique<DeviceTrustIdentity>(seed);
+     } else if (status == errSecItemNotFound &&
+-        ![NSUserDefaults.standardUserDefaults boolForKey:@"CrossDeskDeviceTrustInitialized.v1"]) {
++        ![defaults boolForKey:@"CrossDeskDeviceTrustInitialized.v1"]) {
+       seed = DeviceTrustIdentity::GeneratePrivateKey();
+       NSMutableDictionary *item = [query mutableCopy];
+       item[(__bridge id)kSecValueData] = [NSData dataWithBytes:seed.data() length:seed.size()];
+       item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+       status = SecItemAdd((__bridge CFDictionaryRef)item, nullptr);
+       if (status == errSecDuplicateItem) continue;
+-      if (status != errSecSuccess) throw std::runtime_error("Device signing identity save failed");
++      if (status != errSecSuccess) {
++        if (KeychainUnavailable(status)) {
++          [defaults setObject:[NSData dataWithBytes:seed.data() length:seed.size()]
++                       forKey:kDeviceTrustFallbackKey];
++          [defaults setBool:YES forKey:@"CrossDeskDeviceTrustInitialized.v1"];
++          return std::make_unique<DeviceTrustIdentity>(seed);
++        }
++        throw std::runtime_error("Device signing identity save failed");
++      }
+     } else {
+       throw std::runtime_error("Device signing identity unavailable");
+     }
+     auto identity = std::make_unique<DeviceTrustIdentity>(seed);
+-    [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"CrossDeskDeviceTrustInitialized.v1"];
++    [defaults setBool:YES forKey:@"CrossDeskDeviceTrustInitialized.v1"];
+     return identity;
+   }
+   throw std::runtime_error("Device signing identity unavailable");
 diff --git a/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h b/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h
 index d0d676f..86efa3a 100644
 --- a/apps/ios/CrossDeskMobile/Bridge/MicrophoneInput.h
@@ -769,10 +930,109 @@ index 582de8f..141340b 100644
              } footer: {
                  if !session.hasNetworkConsent {
 diff --git a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
-index 4dc1aae..0e5fde1 100644
+index 4dc1aae..af10e1b 100644
 --- a/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
 +++ b/apps/ios/CrossDeskMobile/RemoteSessionModel.swift
-@@ -573,7 +573,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -279,6 +279,18 @@ private enum RecentConnectionStore {
+ 
+ private enum ConnectionCredentialStore {
+     private static let service = "cn.crossdesk.mobile.saved-password"
++    // Unsigned installs have no Keychain entitlement, so saved passwords fall
++    // back to the sandboxed app container when the Keychain is unavailable.
++    private static let fallbackPrefix = "CrossDeskSavedPassword."
++
++    private static func keychainUnavailable(_ status: OSStatus) -> Bool {
++        status != errSecSuccess && status != errSecItemNotFound &&
++            status != errSecDuplicateItem
++    }
++
++    private static func fallbackKey(_ account: String) -> String {
++        fallbackPrefix + account
++    }
+ 
+     static func password(for account: String) throws -> String? {
+         var attributes = query(for: account)
+@@ -286,12 +298,24 @@ private enum ConnectionCredentialStore {
+         attributes[kSecMatchLimit as String] = kSecMatchLimitOne
+         var result: CFTypeRef?
+         let status = SecItemCopyMatching(attributes as CFDictionary, &result)
+-        if status == errSecItemNotFound { return nil }
+-        guard status == errSecSuccess, let data = result as? Data,
+-              let value = String(data: data, encoding: .utf8) else {
++        if status == errSecSuccess {
++            guard let data = result as? Data, let value = String(data: data, encoding: .utf8) else {
++                throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
++            }
++            UserDefaults.standard.removeObject(forKey: fallbackKey(account))
++            return value
++        }
++        if keychainUnavailable(status) {
++            return UserDefaults.standard.string(forKey: fallbackKey(account))
++        }
++        if status != errSecItemNotFound {
+             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+         }
+-        return value
++        guard let legacy = UserDefaults.standard.string(forKey: fallbackKey(account)) else {
++            return nil
++        }
++        if save(password: legacy, for: account) { return legacy }
++        return nil
+     }
+ 
+     private static func query(for account: String) -> [String: Any] {
+@@ -305,16 +329,45 @@ private enum ConnectionCredentialStore {
+         let query = query(for: account)
+         let value = [kSecValueData as String: Data(password.utf8)]
+         let status = SecItemUpdate(query as CFDictionary, value as CFDictionary)
+-        if status != errSecItemNotFound { return status == errSecSuccess }
+-        var attributes = query.merging(value) { _, new in new }
+-        attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+-        return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
++        if status == errSecSuccess {
++            UserDefaults.standard.removeObject(forKey: fallbackKey(account))
++            return true
++        }
++        if status == errSecItemNotFound {
++            var attributes = query.merging(value) { _, new in new }
++            attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
++            let addStatus = SecItemAdd(attributes as CFDictionary, nil)
++            if addStatus == errSecSuccess {
++                UserDefaults.standard.removeObject(forKey: fallbackKey(account))
++                return true
++            }
++            if addStatus == errSecDuplicateItem {
++                let retryStatus = SecItemUpdate(query as CFDictionary, value as CFDictionary)
++                if retryStatus == errSecSuccess {
++                    UserDefaults.standard.removeObject(forKey: fallbackKey(account))
++                    return true
++                }
++                return false
++            }
++            if keychainUnavailable(addStatus) {
++                UserDefaults.standard.set(password, forKey: fallbackKey(account))
++                return true
++            }
++            return false
++        }
++        if keychainUnavailable(status) {
++            UserDefaults.standard.set(password, forKey: fallbackKey(account))
++            return true
++        }
++        return false
+     }
+ 
+     @discardableResult
+     static func removePassword(for account: String) -> Bool {
+         let status = SecItemDelete(query(for: account) as CFDictionary)
+-        return status == errSecSuccess || status == errSecItemNotFound
++        UserDefaults.standard.removeObject(forKey: fallbackKey(account))
++        return status == errSecSuccess || status == errSecItemNotFound ||
++            keychainUnavailable(status)
+     }
+ 
+ }
+@@ -573,7 +626,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
      @Published private(set) var disconnectLockRequest: UInt32 = 0
      @Published var disconnectLockFailed = false
      private var nextLockRequest: UInt32 = 0
@@ -781,7 +1041,7 @@ index 4dc1aae..0e5fde1 100644
      private var lockTimeout: Task<Void, Never>?
      @Published private(set) var supportsMicrophone = false
      @Published private(set) var microphoneRequest: UInt32 = 0
-@@ -651,12 +651,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -651,12 +704,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
      @Published private(set) var signalHasError = false
      private var presenceIsForeground = false
      private var awaitingPresenceSnapshot = true
@@ -798,7 +1058,7 @@ index 4dc1aae..0e5fde1 100644
  
      private var bridgeConfiguration: SignalServerConfiguration?
  
-@@ -1051,9 +1050,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1051,9 +1103,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          let request = nextLockRequest
          disconnectLockRequest = request
          disconnectLockFailed = false
@@ -810,7 +1070,7 @@ index 4dc1aae..0e5fde1 100644
              self?.finishDisconnectLock(request, accepted: false)
          }
          bridge.requestDisconnectLock(request)
-@@ -1068,7 +1067,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1068,7 +1120,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          lockTimeout?.cancel()
          lockTimeout = nil
          disconnectLockRequest = 0
@@ -819,7 +1079,7 @@ index 4dc1aae..0e5fde1 100644
          else { disconnectLockFailed = true }
      }
  
-@@ -1349,7 +1348,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1349,7 +1401,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
          guard hasNetworkConsent, signalConnected, presenceIsForeground, !awaitingPresenceSnapshot,
                recentConnectionPresence[identifier] == true,
                let updatedAt = presenceUpdatedAt[identifier] else { return false }
@@ -828,7 +1088,7 @@ index 4dc1aae..0e5fde1 100644
      }
  
      private var recentDeviceIDs: [String] {
-@@ -1358,7 +1357,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1358,7 +1410,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
  
      private func refreshRecentConnectionPresence() {
          guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
@@ -837,7 +1097,7 @@ index 4dc1aae..0e5fde1 100644
          bridge.requestPresence(remoteIDs: recentDeviceIDs,
                                 subscribe: true)
      }
-@@ -1387,9 +1386,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1387,9 +1439,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
  
      private func maintainPresence() {
          guard hasNetworkConsent, signalConnected, presenceIsForeground else { return }
@@ -849,7 +1109,7 @@ index 4dc1aae..0e5fde1 100644
          }
          if !expired.isEmpty {
              var updated = recentConnectionPresence
-@@ -1399,7 +1398,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -1399,7 +1451,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
              }
              recentConnectionPresence = updated
          }
@@ -858,7 +1118,7 @@ index 4dc1aae..0e5fde1 100644
              refreshRecentConnectionPresence()
          }
      }
-@@ -2200,7 +2199,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
+@@ -2200,7 +2252,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
              presenceUpdatedAt = [:]
              awaitingPresenceSnapshot = false
          }
