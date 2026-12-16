@@ -371,7 +371,7 @@ index d0d676f..86efa3a 100644
        duplex_ = true;
        if (![session setActive:YES error:nil]) return false;
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index ce017e6..4d3954f 100644
+index ce017e6..99a3f55 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -439,7 +439,21 @@ index ce017e6..4d3954f 100644
                  .interactiveDismissDisabled()
          }
          .alert(NSLocalizedString("连接提示", comment: ""), isPresented: Binding(
-@@ -275,6 +279,40 @@ private struct ConnectionHomeView: View {
+@@ -108,8 +112,11 @@ struct ContentView: View {
+         .onValueChange(of: scenePhase) { phase in
+             if phase == .active {
+                 session.applicationDidBecomeActive()
+-            } else if phase == .background {
+-                session.applicationDidEnterBackground()
++            } else {
++                AppOrientation.suspend()
++                if phase == .background {
++                    session.applicationDidEnterBackground()
++                }
+             }
+         }
+     }
+@@ -275,6 +282,40 @@ private struct ConnectionHomeView: View {
          ]
      }
  
@@ -480,7 +494,7 @@ index ce017e6..4d3954f 100644
      private var recentGroups: [String] {
          Set(session.recentConnections.flatMap(\.groups)).sorted()
      }
-@@ -300,31 +338,9 @@ private struct ConnectionHomeView: View {
+@@ -300,31 +341,9 @@ private struct ConnectionHomeView: View {
  
              GeometryReader { proxy in
                  let isWide = proxy.size.width >= MobileLayout.twoColumnBreakpoint
@@ -513,7 +527,7 @@ index ce017e6..4d3954f 100644
                      .frame(maxWidth: MobileLayout.homeMaximumWidth)
                      // Short multitasking windows and the onscreen keyboard
                      // must not squeeze the recent list below a usable height.
-@@ -338,7 +354,7 @@ private struct ConnectionHomeView: View {
+@@ -338,7 +357,7 @@ private struct ConnectionHomeView: View {
                          HomeScrollBounds().allowsHitTesting(false)
                      }
                  }
@@ -522,7 +536,7 @@ index ce017e6..4d3954f 100644
              }
  
              if session.isConnecting {
-@@ -346,13 +362,7 @@ private struct ConnectionHomeView: View {
+@@ -346,13 +365,7 @@ private struct ConnectionHomeView: View {
              }
  
          }
@@ -537,7 +551,7 @@ index ce017e6..4d3954f 100644
          .background {
              KeyboardDismissTapView {
                  remoteIDFocused = false
-@@ -370,8 +380,8 @@ private struct ConnectionHomeView: View {
+@@ -370,8 +383,8 @@ private struct ConnectionHomeView: View {
                                  rememberPassword: promptRememberPassword, viewOnly: promptViewOnly,
                                  replacement: replacementKey)
              }
@@ -548,7 +562,7 @@ index ce017e6..4d3954f 100644
          }
          .onValueChange(of: session.requestedPasswordPrompt) { prompt in
              guard let prompt else { return }
-@@ -382,13 +392,13 @@ private struct ConnectionHomeView: View {
+@@ -382,13 +395,13 @@ private struct ConnectionHomeView: View {
              RecentGroupEditor(device: device, groups: recentGroups) { groups in
                  session.editRecentConnection(device.id, groups: groups)
              }
@@ -564,7 +578,7 @@ index ce017e6..4d3954f 100644
          }
          .onValueChange(of: session.history) { _ in
              passwordPromptVisible = false
-@@ -437,14 +447,18 @@ private struct ConnectionHomeView: View {
+@@ -437,14 +450,18 @@ private struct ConnectionHomeView: View {
              }
          }
          ToolbarItem(placement: announcementPlacement) {
@@ -585,7 +599,7 @@ index ce017e6..4d3954f 100644
                  Image(systemName: "gearshape")
                      .font(.system(size: 18, weight: .semibold))
                      .frame(width: 40, height: 40)
-@@ -470,8 +484,7 @@ private struct ConnectionHomeView: View {
+@@ -470,8 +487,7 @@ private struct ConnectionHomeView: View {
      }
  
      private var announcementPlacement: ToolbarItemPlacement {
@@ -595,7 +609,7 @@ index ce017e6..4d3954f 100644
      }
  
      private var signalStatusBadge: some View {
-@@ -516,7 +529,7 @@ private struct ConnectionHomeView: View {
+@@ -516,7 +532,7 @@ private struct ConnectionHomeView: View {
                      .keyboardType(.asciiCapable)
                      .textContentType(.username)
                      .textInputAutocapitalization(.never)
@@ -604,7 +618,7 @@ index ce017e6..4d3954f 100644
                      .font(.system(.title3, design: .rounded).weight(.semibold))
                      .monospacedDigit()
                      .focused($remoteIDFocused)
-@@ -624,13 +637,14 @@ private struct ConnectionHomeView: View {
+@@ -624,13 +640,14 @@ private struct ConnectionHomeView: View {
                  let count = Text(String(format: NSLocalizedString("%1$@ 台设备", comment: ""), String(connections.count)))
                      .font(.caption)
                      .foregroundStyle(MobileTheme.secondary)
@@ -620,7 +634,7 @@ index ce017e6..4d3954f 100644
                      VStack(alignment: .trailing, spacing: 4) {
                          HStack(alignment: .firstTextBaseline) {
                              title
-@@ -986,11 +1000,11 @@ private struct RecentPasswordEditor: View {
+@@ -986,11 +1003,11 @@ private struct RecentPasswordEditor: View {
      }
  
      var body: some View {
@@ -634,7 +648,7 @@ index ce017e6..4d3954f 100644
                          .disabled(blank)
                          .onValueChange(of: password) { _ in error = nil }
                      if lock && device.platform == .windows {
-@@ -1043,7 +1057,7 @@ private struct RecentGroupEditor: View {
+@@ -1043,7 +1060,7 @@ private struct RecentGroupEditor: View {
      private var trimmedGroup: String { newGroup.trimmingCharacters(in: .whitespacesAndNewlines) }
  
      var body: some View {
@@ -643,7 +657,7 @@ index ce017e6..4d3954f 100644
              Form {
                  Section {
                      ForEach([""] + groups, id: \.self) { group in
-@@ -1131,7 +1145,7 @@ private struct PasswordPromptView: View {
+@@ -1131,7 +1148,7 @@ private struct PasswordPromptView: View {
                  .keyboardType(.asciiCapable)
                  .textContentType(.password)
                  .textInputAutocapitalization(.never)
@@ -652,7 +666,7 @@ index ce017e6..4d3954f 100644
                  .focused($passwordFocused)
  
                  Button {
-@@ -1171,7 +1185,7 @@ private struct PasswordPromptView: View {
+@@ -1171,7 +1188,7 @@ private struct PasswordPromptView: View {
              .disabled(remoteID.contains(":") && password.range(of: "^[A-Za-z0-9]{6}$", options: .regularExpression) == nil)
              .buttonStyle(.borderedProminent)
              .tint(Color(uiColor: MobileTheme.primaryFill))
@@ -661,7 +675,7 @@ index ce017e6..4d3954f 100644
          }
          .padding(22)
          .background(MobileTheme.canvas.ignoresSafeArea())
-@@ -1231,11 +1245,6 @@ struct SettingsSegments: UIViewRepresentable {
+@@ -1231,11 +1248,6 @@ struct SettingsSegments: UIViewRepresentable {
          control.isEnabled = context.environment.isEnabled
      }
  
@@ -673,7 +687,7 @@ index ce017e6..4d3954f 100644
      final class Control: UISegmentedControl {
          private var labels: [String] = []
          private var minimumWidthForEqualSegments: CGFloat = 0
-@@ -1288,7 +1297,7 @@ private struct PencilShortcutSettings: View {
+@@ -1288,7 +1300,7 @@ private struct PencilShortcutSettings: View {
      }
  }
  
@@ -682,7 +696,16 @@ index ce017e6..4d3954f 100644
      @AppStorage(ThemeMode.preference) private var themeMode = ThemeMode.system
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
-@@ -1436,10 +1445,10 @@ private struct ServerSettingsView: View {
+@@ -1417,7 +1429,7 @@ private struct ServerSettingsView: View {
+         .listRowBackground(MobileTheme.surface)
+         Section(NSLocalizedString("屏幕方向", comment: "")) {
+             settingsToggle(NSLocalizedString("自动旋转屏幕", comment: ""), isOn: profile.autoRotate,
+-                           help: NSLocalizedString("手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。", comment: ""))
++                           help: NSLocalizedString("手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。", comment: ""))
+         }
+         .listRowBackground(MobileTheme.surface)
+     }
+@@ -1436,10 +1448,10 @@ private struct ServerSettingsView: View {
              DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
                  Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
                  if usesCustomServer {
@@ -695,7 +718,7 @@ index ce017e6..4d3954f 100644
                              .keyboardType(.URL)
                              .multilineTextAlignment(.trailing)
                              .focused($focusedServerField, equals: .host)
-@@ -1447,7 +1456,7 @@ private struct ServerSettingsView: View {
+@@ -1447,7 +1459,7 @@ private struct ServerSettingsView: View {
                              .onSubmit { focusedServerField = .port }
                              .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
                      }
@@ -704,7 +727,7 @@ index ce017e6..4d3954f 100644
                          TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
                              .keyboardType(.numberPad)
                              .multilineTextAlignment(.trailing)
-@@ -1460,7 +1469,7 @@ private struct ServerSettingsView: View {
+@@ -1460,7 +1472,7 @@ private struct ServerSettingsView: View {
                      Text(NSLocalizedString("网络代理", comment: ""))
                      TextField(NSLocalizedString("proxy:8080（留空直连）", comment: ""), text: $proxyAddress)
                          .textInputAutocapitalization(.never)
@@ -713,7 +736,7 @@ index ce017e6..4d3954f 100644
                          .keyboardType(.URL)
                          .focused($focusedServerField, equals: .proxy)
                          .submitLabel(.done)
-@@ -1564,7 +1573,7 @@ private struct ServerSettingsView: View {
+@@ -1564,7 +1576,7 @@ private struct ServerSettingsView: View {
          .mobileListBackground()
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
@@ -723,27 +746,137 @@ index ce017e6..4d3954f 100644
              KeyboardDismissTapView {
                  focusedServerField = nil
 diff --git a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
-index 0cb74d9..16eb4ff 100644
+index 0cb74d9..034574e 100644
 --- a/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
 +++ b/apps/ios/CrossDeskMobile/CrossDeskMobileApp.swift
-@@ -19,7 +19,7 @@ enum SessionOrientation: String, Codable {
+@@ -1,3 +1,4 @@
++import CoreMotion
+ import SwiftUI
+ import UIKit
+ 
+@@ -18,14 +19,27 @@ enum SessionOrientation: String, Codable {
+     @MainActor static var current: Self {
          let scene = UIApplication.shared.connectedScenes
              .compactMap { $0 as? UIWindowScene }
-             .first { $0.activationState == .foregroundActive && $0.keyWindow != nil }
+-            .first { $0.activationState == .foregroundActive && $0.keyWindow != nil }
 -        switch scene?.effectiveGeometry.interfaceOrientation {
++            .first { $0.activationState == .foregroundActive && $0.session.role == .windowApplication && $0.keyWindow != nil }
 +        switch scene?.interfaceOrientation {
          case .landscapeLeft: return .landscapeLeft
          case .landscapeRight: return .landscapeRight
          default: return .portrait
-@@ -68,11 +68,19 @@ enum AppOrientation {
+         }
+     }
+ 
++    static func fromAcceleration(_ acceleration: CMAcceleration) -> Self? {
++        let x = acceleration.x, y = acceleration.y, z = acceleration.z
++        // Ignore sudden movement, a nearly flat phone and ambiguous diagonal angles.
++        let magnitudeSquared = x * x + y * y + z * z
++        guard (0.8...1.2).contains(magnitudeSquared),
++              max(abs(x), abs(y)) > 0.6, abs(abs(x) - abs(y)) > 0.15 else { return nil }
++        if abs(x) > abs(y) {
++            // Interface and device landscape orientations have opposite names.
++            return x < 0 ? .landscapeRight : .landscapeLeft
++        }
++        return y < 0 ? .portrait : nil
++    }
++
+     var mask: UIInterfaceOrientationMask {
+         switch self {
+         case .automatic: return .allButUpsideDown
+@@ -38,44 +52,104 @@ enum SessionOrientation: String, Codable {
+ 
+ @MainActor
+ enum AppOrientation {
+-    private static var sessionOrientations: UIInterfaceOrientationMask?
++    private static var sessionOrientation: SessionOrientation?
++    private static var motion: CMMotionManager?
+ 
+     nonisolated static func setSessionOrientation(_ orientation: SessionOrientation) {
+         DispatchQueue.main.async {
+-            let orientations = orientation.mask
+-            guard sessionOrientations != orientations else { return }
+-            sessionOrientations = orientations
+-            apply(to: orientations)
++            guard sessionOrientation != orientation else { return }
++            sessionOrientation = orientation
++            update()
+         }
+     }
+ 
+     nonisolated static func endSession() {
+         DispatchQueue.main.async {
+-            sessionOrientations = nil
+-            apply(to: .portrait)
++            sessionOrientation = nil
++            update()
+         }
+     }
+ 
+     nonisolated static func resume() {
+-        DispatchQueue.main.async {
+-            apply(to: sessionOrientations ?? .portrait)
+-        }
++        DispatchQueue.main.async { update() }
+     }
+ 
+-    private static func apply(to orientations: UIInterfaceOrientationMask) {
++    nonisolated static func suspend() {
++        DispatchQueue.main.async { stopMotion() }
++    }
++
++    private static func stopMotion() {
++        motion?.stopAccelerometerUpdates()
++        motion = nil
++    }
++
++    private static func update() {
+         // iPad keeps every orientation available, including in resizable windows.
+         guard UIDevice.current.userInterfaceIdiom != .pad else { return }
++        guard sessionOrientation == .automatic, UIDevice.current.userInterfaceIdiom == .phone else {
++            stopMotion()
++            apply(to: sessionOrientation?.mask ?? .portrait)
++            return
++        }
++        guard UIApplication.shared.applicationState == .active, motion == nil else { return }
++        let manager = CMMotionManager()
++        guard manager.isAccelerometerAvailable else {
++            apply(to: .allButUpsideDown)
++            return
++        }
++
++        // UIKit's automatic rotation honors Portrait Orientation Lock. Request one
++        // orientation at a time without changing the saved automatic preference.
++        motion = manager
++        apply(to: SessionOrientation.current.mask)
++        var previous: SessionOrientation?
++        manager.accelerometerUpdateInterval = 0.1
++        manager.startAccelerometerUpdates(to: .main) { [weak manager] sample, error in
++            guard let manager, manager === motion, UIApplication.shared.applicationState == .active else { return }
++            if error != nil {
++                stopMotion()
++                apply(to: .allButUpsideDown)
++                return
++            }
++            let next = sample.flatMap { SessionOrientation.fromAcceleration($0.acceleration) }
++            defer { previous = next }
++            // Require two consecutive readings before requesting a rotation.
++            guard let next, next == previous, next.mask != CrossDeskAppDelegate.supportedOrientations else { return }
++            apply(to: next.mask)
++        }
++    }
++
++    private static func apply(to orientations: UIInterfaceOrientationMask) {
          CrossDeskAppDelegate.supportedOrientations = orientations
          guard UIApplication.shared.applicationState == .active else { return }
-         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
 -            scene.windows.forEach {
 -                $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
 -            }
 -            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientations)) { error in
 -                NSLog("CrossDesk orientation update failed: %@", error.localizedDescription)
++        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes
++            where scene.activationState == .foregroundActive && scene.session.role == .windowApplication {
 +            if #available(iOS 16.0, *) {
 +                scene.windows.forEach {
 +                    $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
@@ -752,14 +885,27 @@ index 0cb74d9..16eb4ff 100644
 +                    NSLog("CrossDesk orientation update failed: %@", error.localizedDescription)
 +                }
 +            } else {
-+                let orientation: UIInterfaceOrientation =
-+                    orientations.contains(.landscapeLeft) || orientations.contains(.landscapeRight)
-+                        ? .landscapeRight : .portrait
-+                UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
++                // iOS 15 has no geometry update API; rotate through UIDevice instead.
++                if let target = deviceOrientation(for: orientations) {
++                    UIDevice.current.setValue(target.rawValue, forKey: "orientation")
++                }
 +                UIViewController.attemptRotationToDeviceOrientation()
              }
          }
      }
++
++    private static func deviceOrientation(for orientations: UIInterfaceOrientationMask) -> UIDeviceOrientation? {
++        let left = orientations.contains(.landscapeLeft)
++        let right = orientations.contains(.landscapeRight)
++        // Interface and device landscape orientation names are reversed.
++        if left && !right { return .landscapeRight }
++        if right && !left { return .landscapeLeft }
++        if orientations.contains(.portrait) && !left && !right { return .portrait }
++        return nil
++    }
+ }
+ 
+ @main
 diff --git a/apps/ios/CrossDeskMobile/GamePadView.swift b/apps/ios/CrossDeskMobile/GamePadView.swift
 index 992bcca..f6ff5cc 100644
 --- a/apps/ios/CrossDeskMobile/GamePadView.swift
@@ -873,6 +1019,19 @@ index 992bcca..f6ff5cc 100644
      override func layoutSubviews() {
          super.layoutSubviews()
          if bounds.size != previousSize {
+diff --git a/apps/ios/CrossDeskMobile/Info.plist b/apps/ios/CrossDeskMobile/Info.plist
+index 2b96620..39377dd 100644
+--- a/apps/ios/CrossDeskMobile/Info.plist
++++ b/apps/ios/CrossDeskMobile/Info.plist
+@@ -30,6 +30,8 @@
+ 	<true/>
+ 	<key>NSMicrophoneUsageDescription</key>
+ 	<string>开启共享后，CrossDesk 会将此设备的麦克风声音传到当前连接的电脑。</string>
++	<key>NSMotionUsageDescription</key>
++	<string>开启自动旋转后，CrossDesk 在本机使用加速度计判断手机方向，让远程画面随手机旋转。</string>
+ 	<key>NSLocalNetworkUsageDescription</key>
+ 	<string>CrossDesk 需要访问本地网络，以连接同一局域网内的电脑，进行远程控制和文件传输。</string>
+ 	<key>UIApplicationSupportsIndirectInputEvents</key>
 diff --git a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift b/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
 index bb61410..ba39922 100644
 --- a/apps/ios/CrossDeskMobile/Input/RemoteShortcutPanel.swift
@@ -1446,6 +1605,279 @@ index 866e312..b871647 100644
              List(modes, id: \.self) { mode in
                  Button {
                      select(mode)
+diff --git a/apps/ios/CrossDeskMobile/Resources/de.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/de.lproj/InfoPlist.strings
+index ef2da50..1dc2427 100644
+--- a/apps/ios/CrossDeskMobile/Resources/de.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/de.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk nutzt das lokale Netzwerk, um native P2P-Fernsteuerungsverbindungen zu erkennen und aufzubauen.";
+ "NSMicrophoneUsageDescription" = "Wenn du die Freigabe aktivierst, überträgt CrossDesk den Ton dieses Mikrofons an den verbundenen Computer.";
++"NSMotionUsageDescription" = "Bei aktivierter automatischer Drehung erkennt CrossDesk mit dem Beschleunigungssensor des Smartphones dessen Ausrichtung und dreht den Remotebildschirm entsprechend.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/de.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/de.lproj/Localizable.strings
+index cf3a9b0..49d8a37 100644
+--- a/apps/ios/CrossDeskMobile/Resources/de.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/de.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Vorschauen können persönliche oder geschäftliche Informationen vom Remote-Computer enthalten. Nach dem Einschalten speichert jede Verbindung automatisch ein Bild auf dem Gerät und zeigt es in den letzten Verbindungen an. Sie können jederzeit schließen und löschen.";
+ "高" = "Hoch";
+ "默认" = "Standard";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "In Vollbildsitzungen auf dem Smartphone gelten bei aktivierter Option die Rotationseinstellungen des Systems. Beim Deaktivieren wird die aktuelle Bildschirmausrichtung gesperrt.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "In Vollbildsitzungen dreht sich der Bildschirm mit dem Smartphone, auch wenn die Drehung im System gesperrt ist. Deaktivieren Sie diese Option, um die aktuelle Ausrichtung zu sperren.";
+ "鼠标右键" = "Rechte Maustaste";
+ "鼠标左键" = "Linke Maustaste";
+ "鼠标控制" = "Maussteuerung";
+diff --git a/apps/ios/CrossDeskMobile/Resources/en.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/en.lproj/InfoPlist.strings
+index e9d0f33..afd5314 100644
+--- a/apps/ios/CrossDeskMobile/Resources/en.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/en.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk uses the local network to discover and establish native P2P remote control connections.";
+ "NSMicrophoneUsageDescription" = "When you turn on sharing, CrossDesk sends audio from this microphone to the connected computer.";
++"NSMotionUsageDescription" = "When auto-rotation is on, CrossDesk uses the accelerometer on your phone to rotate the remote screen as you turn your phone.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/en.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/en.lproj/Localizable.strings
+index 8034dba..4d78e48 100644
+--- a/apps/ios/CrossDeskMobile/Resources/en.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/en.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Previews may contain personal or work information from the remote computer. After turning it on, each connection will automatically save a picture on the machine and display it in recent connections. You can close and clear at any time.";
+ "高" = "High";
+ "默认" = "Default";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "In full-screen phone sessions, turn this on to follow the system rotation settings or off to lock the current screen orientation.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "In full-screen phone sessions, the screen rotates with your phone even when rotation lock is on. Turn this off to lock the current orientation.";
+ "鼠标右键" = "Right mouse button";
+ "鼠标左键" = "Left mouse button";
+ "鼠标控制" = "Mouse control";
+diff --git a/apps/ios/CrossDeskMobile/Resources/es.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/es.lproj/InfoPlist.strings
+index 9a2cfcc..72c3378 100644
+--- a/apps/ios/CrossDeskMobile/Resources/es.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/es.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk utiliza la red local para descubrir y establecer conexiones nativas de control remoto P2P.";
+ "NSMicrophoneUsageDescription" = "Cuando activas el uso compartido, CrossDesk envía el audio de este micrófono al equipo conectado.";
++"NSMotionUsageDescription" = "Con la rotación automática activada, CrossDesk usa el acelerómetro del teléfono para detectar su orientación y girar la pantalla remota.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/es.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/es.lproj/Localizable.strings
+index 6ad34e7..a563bb1 100644
+--- a/apps/ios/CrossDeskMobile/Resources/es.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/es.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Las vistas previas pueden contener información personal o laboral de la computadora remota. Después de encenderlo, cada conexión guardará automáticamente una imagen en la máquina y la mostrará en las conexiones recientes. Puedes cerrar y borrar en cualquier momento.";
+ "高" = "Alta";
+ "默认" = "Predeterminado";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "En sesiones a pantalla completa en el teléfono, activa esta opción para usar los ajustes de rotación del sistema o desactívala para bloquear la orientación actual de la pantalla.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "En sesiones a pantalla completa, la pantalla gira con el teléfono incluso si el sistema bloquea la rotación. Desactiva esta opción para bloquear la orientación actual.";
+ "鼠标右键" = "Botón derecho del ratón";
+ "鼠标左键" = "Botón izquierdo del ratón";
+ "鼠标控制" = "Control del ratón";
+diff --git a/apps/ios/CrossDeskMobile/Resources/fr.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/fr.lproj/InfoPlist.strings
+index 48b7fbe..18a7ed4 100644
+--- a/apps/ios/CrossDeskMobile/Resources/fr.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/fr.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk utilise le réseau local pour découvrir et établir des connexions de contrôle à distance P2P natives.";
+ "NSMicrophoneUsageDescription" = "Lorsque vous activez le partage, CrossDesk transmet le son de ce micro à l’ordinateur connecté.";
++"NSMotionUsageDescription" = "Lorsque la rotation automatique est activée, CrossDesk utilise l’accéléromètre du téléphone pour faire pivoter l’écran distant selon l’orientation du téléphone.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/fr.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/fr.lproj/Localizable.strings
+index 342eee7..e243192 100644
+--- a/apps/ios/CrossDeskMobile/Resources/fr.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/fr.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Les aperçus peuvent contenir des informations personnelles ou professionnelles provenant de l'ordinateur distant. Après l'avoir allumé, chaque connexion enregistrera automatiquement une image sur la machine et l'affichera dans les connexions récentes. Vous pouvez fermer et effacer à tout moment.";
+ "高" = "Élevée";
+ "默认" = "Par défaut";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "En plein écran sur téléphone, activez cette option pour suivre les paramètres de rotation du système ou désactivez-la pour verrouiller l’orientation actuelle de l’écran.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "En plein écran sur téléphone, l’écran pivote avec le téléphone même si la rotation est verrouillée dans le système. Désactivez cette option pour verrouiller l’orientation actuelle.";
+ "鼠标右键" = "Bouton droit de la souris";
+ "鼠标左键" = "Bouton gauche de la souris";
+ "鼠标控制" = "Contrôle de la souris";
+diff --git a/apps/ios/CrossDeskMobile/Resources/he.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/he.lproj/InfoPlist.strings
+index 62d54db..b7f479f 100644
+--- a/apps/ios/CrossDeskMobile/Resources/he.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/he.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk משתמש ברשת המקומית כדי לאתר מכשירים וליצור חיבורי P2P ישירים לשליטה מרחוק.";
+ "NSMicrophoneUsageDescription" = "כשהשיתוף מופעל, CrossDesk מעביר את השמע מהמיקרופון של המכשיר הזה למחשב המחובר.";
++"NSMotionUsageDescription" = "כשהסיבוב האוטומטי מופעל, CrossDesk משתמש במד התאוצה של הטלפון כדי לזהות את כיוונו ולסובב את המסך המרוחק בהתאם.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/he.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/he.lproj/Localizable.strings
+index 3825854..9a239fc 100644
+--- a/apps/ios/CrossDeskMobile/Resources/he.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/he.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "תצוגות מקדימות עשויות לכלול מידע אישי או מידע עבודה מהמחשב המרוחק. כשהאפשרות פועלת, בכל חיבור נשמרת אוטומטית תמונה אחת במכשיר הזה ומוצגת בחיבורים האחרונים. אפשר לכבות ולמחוק בכל רגע.";
+ "高" = "גבוה";
+ "默认" = "ברירת מחדל";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "במסך מלא בטלפון, הפעלת האפשרות מחילה את הגדרות סיבוב המסך של המערכת. כיבוי האפשרות נועל את המסך בכיוון הנוכחי.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "במסך מלא בטלפון, המסך מסתובב עם הטלפון גם כשסיבוב המסך נעול במערכת. כיבוי האפשרות נועל את הכיוון הנוכחי.";
+ "鼠标右键" = "לחצן ימני";
+ "鼠标左键" = "לחצן שמאלי";
+ "鼠标控制" = "שליטה בעכבר";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ja.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/ja.lproj/InfoPlist.strings
+index dbfa3b2..15a0b2a 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ja.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ja.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDeskは、ローカル ネットワークを使用してネイティブ P2P リモート コントロール接続を検出し、確立します。";
+ "NSMicrophoneUsageDescription" = "共有をオンにすると、CrossDesk がこの端末のマイク音声を接続先のコンピュータに送信します。";
++"NSMotionUsageDescription" = "自動回転がオンのとき、CrossDesk は端末の加速度センサーでスマートフォンの向きを検出し、それに合わせてリモート画面を回転させます。";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ja.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/ja.lproj/Localizable.strings
+index ad3d651..8e4e68b 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ja.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ja.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "プレビューには、リモート コンピューターからの個人情報または仕事情報が含まれる場合があります。オンにすると、接続するたびにマシンに写真が自動的に保存され、最近の接続で表示されます。いつでも閉じてクリアできます。";
+ "高" = "高";
+ "默认" = "デフォルト";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "スマートフォンの全画面セッションでは、オンにするとシステムの画面回転設定に従い、オフにすると現在の画面の向きに固定されます。";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "スマートフォンの全画面セッションでは、オンにするとシステムで画面の向きをロックしていても端末に合わせて画面が回転します。オフにすると現在の向きに固定されます。";
+ "鼠标右键" = "マウスの右ボタン";
+ "鼠标左键" = "マウスの左ボタン";
+ "鼠标控制" = "マウスコントロール";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ko.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/ko.lproj/InfoPlist.strings
+index 6fbe498..2c15276 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ko.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ko.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk는 로컬 네트워크를 사용하여 기본 P2P 원격 제어 연결을 검색하고 설정합니다.";
+ "NSMicrophoneUsageDescription" = "공유를 켜면 CrossDesk가 이 기기의 마이크 소리를 연결된 컴퓨터로 전송합니다.";
++"NSMotionUsageDescription" = "자동 회전을 켜면 CrossDesk가 휴대전화의 가속도계로 방향을 감지해 원격 화면을 회전합니다.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ko.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/ko.lproj/Localizable.strings
+index d5dc5cd..adc1601 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ko.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ko.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "미리보기에는 원격 컴퓨터의 개인 정보나 업무 정보가 포함될 수 있습니다. 전원을 켜면 각 연결이 자동으로 기기에 사진을 저장하고 최근 연결에 표시됩니다. 언제든지 닫고 지울 수 있습니다.";
+ "高" = "높음";
+ "默认" = "기본값";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "휴대전화 전체 화면 세션에서 켜면 시스템의 화면 회전 설정을 따르고, 끄면 현재 화면 방향으로 고정됩니다.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "휴대전화 전체 화면 세션에서 이 옵션을 켜면 시스템에서 화면 방향을 잠가도 휴대전화를 돌릴 때 화면이 함께 회전합니다. 끄면 현재 방향으로 고정됩니다.";
+ "鼠标右键" = "마우스 오른쪽 버튼";
+ "鼠标左键" = "마우스 왼쪽 버튼";
+ "鼠标控制" = "마우스 제어";
+diff --git a/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/InfoPlist.strings
+index 10eb783..57f4235 100644
+--- a/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk usa a rede local para descobrir e estabelecer conexões de controle remoto P2P nativas.";
+ "NSMicrophoneUsageDescription" = "Ao ativar o compartilhamento, o CrossDesk envia o áudio deste microfone ao computador conectado.";
++"NSMotionUsageDescription" = "Com a rotação automática ativada, o CrossDesk usa o acelerômetro do celular para detectar a orientação e girar a tela remota.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/Localizable.strings
+index 762668f..3f19f2b 100644
+--- a/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/pt-BR.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "As visualizações podem conter informações pessoais ou de trabalho do computador remoto. Após ligá-lo, cada conexão salvará automaticamente uma imagem na máquina e a exibirá nas conexões recentes. Você pode fechar e limpar a qualquer momento.";
+ "高" = "Alta";
+ "默认" = "Padrão";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "Em sessões de tela cheia no celular, ative esta opção para seguir as configurações de rotação do sistema ou desative-a para bloquear a orientação atual da tela.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "Em sessões de tela cheia, a tela gira com o celular mesmo quando a rotação está bloqueada no sistema. Desative esta opção para manter a orientação atual.";
+ "鼠标右键" = "Botão direito do mouse";
+ "鼠标左键" = "Botão esquerdo do mouse";
+ "鼠标控制" = "Controle do mouse";
+diff --git a/apps/ios/CrossDeskMobile/Resources/pt.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/pt.lproj/InfoPlist.strings
+index 10eb783..57f4235 100644
+--- a/apps/ios/CrossDeskMobile/Resources/pt.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/pt.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk usa a rede local para descobrir e estabelecer conexões de controle remoto P2P nativas.";
+ "NSMicrophoneUsageDescription" = "Ao ativar o compartilhamento, o CrossDesk envia o áudio deste microfone ao computador conectado.";
++"NSMotionUsageDescription" = "Com a rotação automática ativada, o CrossDesk usa o acelerômetro do celular para detectar a orientação e girar a tela remota.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/pt.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/pt.lproj/Localizable.strings
+index 762668f..3f19f2b 100644
+--- a/apps/ios/CrossDeskMobile/Resources/pt.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/pt.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "As visualizações podem conter informações pessoais ou de trabalho do computador remoto. Após ligá-lo, cada conexão salvará automaticamente uma imagem na máquina e a exibirá nas conexões recentes. Você pode fechar e limpar a qualquer momento.";
+ "高" = "Alta";
+ "默认" = "Padrão";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "Em sessões de tela cheia no celular, ative esta opção para seguir as configurações de rotação do sistema ou desative-a para bloquear a orientação atual da tela.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "Em sessões de tela cheia, a tela gira com o celular mesmo quando a rotação está bloqueada no sistema. Desative esta opção para manter a orientação atual.";
+ "鼠标右键" = "Botão direito do mouse";
+ "鼠标左键" = "Botão esquerdo do mouse";
+ "鼠标控制" = "Controle do mouse";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ru.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/ru.lproj/InfoPlist.strings
+index 206f97b..048b288 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ru.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ru.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk использует локальную сеть для обнаружения и установления собственных P2P-соединений удаленного управления.";
+ "NSMicrophoneUsageDescription" = "Когда вы включаете общий доступ, CrossDesk передаёт звук с микрофона этого устройства на подключённый компьютер.";
++"NSMotionUsageDescription" = "Если включён автоповорот, CrossDesk определяет положение телефона по данным акселерометра на устройстве и поворачивает удалённый экран.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/ru.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/ru.lproj/Localizable.strings
+index 1c9833d..ec629eb 100644
+--- a/apps/ios/CrossDeskMobile/Resources/ru.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/ru.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Предварительный просмотр может содержать личную или рабочую информацию с удаленного компьютера. После его включения каждое подключение будет автоматически сохранять изображение на устройстве и отображать его при последних подключениях. Вы можете закрыть и очистить в любое время.";
+ "高" = "Высокое";
+ "默认" = "По умолчанию";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "В полноэкранном сеансе на телефоне включите эту настройку, чтобы использовать системные параметры поворота экрана, или выключите, чтобы зафиксировать текущую ориентацию.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "В полноэкранном сеансе экран поворачивается вместе с телефоном, даже если поворот заблокирован в системе. Отключите эту настройку, чтобы зафиксировать текущую ориентацию.";
+ "鼠标右键" = "Правая кнопка мыши";
+ "鼠标左键" = "Левая кнопка мыши";
+ "鼠标控制" = "Управление мышью";
+diff --git a/apps/ios/CrossDeskMobile/Resources/tr.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/tr.lproj/InfoPlist.strings
+index 3bdfcae..c4b1ed6 100644
+--- a/apps/ios/CrossDeskMobile/Resources/tr.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/tr.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk, yakındaki cihazları bulmak ve doğrudan P2P uzaktan denetim bağlantıları kurmak için yerel ağı kullanır.";
+ "NSMicrophoneUsageDescription" = "Paylaşımı açtığınızda CrossDesk bu mikrofonun sesini bağlı bilgisayara iletir.";
++"NSMotionUsageDescription" = "Otomatik döndürme açıkken CrossDesk, telefonun ivmeölçeriyle yönünü algılar ve uzak ekranı buna göre döndürür.";
+diff --git a/apps/ios/CrossDeskMobile/Resources/tr.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/tr.lproj/Localizable.strings
+index c5e556b..390ab9b 100644
+--- a/apps/ios/CrossDeskMobile/Resources/tr.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/tr.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "Önizlemeler uzak bilgisayardaki kişisel veya işle ilgili bilgileri içerebilir. Etkinleştirirseniz her bağlantıda bir ekran görüntüsü bu cihaza kaydedilir ve son bağlantılarda gösterilir. Bu özelliği istediğiniz zaman kapatabilir ve önizlemeleri silebilirsiniz.";
+ "高" = "Yüksek";
+ "默认" = "Varsayılan";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "Telefondaki tam ekran oturumlarda sistemin döndürme ayarlarını kullanmak için bu seçeneği açın, ekranı mevcut yönde kilitlemek için kapatın.";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "Telefondaki tam ekran oturumlarda sistemin döndürme kilidi açık olsa bile ekran telefonla birlikte döner. Geçerli yönü kilitlemek için bu seçeneği kapatın.";
+ "鼠标右键" = "Sağ fare düğmesi";
+ "鼠标左键" = "Sol fare düğmesi";
+ "鼠标控制" = "Fare denetimi";
+diff --git a/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/InfoPlist.strings
+index 79f26e7..93d678a 100644
+--- a/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk 使用局域网发现并建立原生 P2P 远程控制连接。";
+ "NSMicrophoneUsageDescription" = "开启共享后，CrossDesk 会将此设备的麦克风声音传到当前连接的电脑。";
++"NSMotionUsageDescription" = "开启自动旋转后，CrossDesk 在本机使用加速度计判断手机方向，让远程画面随手机旋转。";
+diff --git a/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/Localizable.strings
+index 415de3b..1fa0c3e 100644
+--- a/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/zh-Hans.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。";
+ "高" = "高";
+ "默认" = "默认";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。";
+ "鼠标右键" = "鼠标右键";
+ "鼠标左键" = "鼠标左键";
+ "鼠标控制" = "鼠标控制";
+diff --git a/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/InfoPlist.strings b/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/InfoPlist.strings
+index 56afffd..0f457c8 100644
+--- a/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/InfoPlist.strings
++++ b/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/InfoPlist.strings
+@@ -1,2 +1,3 @@
+ "NSLocalNetworkUsageDescription" = "CrossDesk 使用區域網發現並建立原生 P2P 遠端控制連線。";
+ "NSMicrophoneUsageDescription" = "開啟共享後，CrossDesk 會將此裝置的麥克風聲音傳到目前連線的電腦。";
++"NSMotionUsageDescription" = "開啟自動旋轉後，CrossDesk 會在本機使用加速度計判斷手機方向，讓遠端畫面隨手機旋轉。";
+diff --git a/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/Localizable.strings b/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/Localizable.strings
+index aa3c621..7cc307e 100644
+--- a/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/Localizable.strings
++++ b/apps/ios/CrossDeskMobile/Resources/zh-Hant.lproj/Localizable.strings
+@@ -305,7 +305,7 @@
+ "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。" = "預覽可能包含遠端電腦上的個人或工作資訊。開啟後，每次連線會自動將一張畫面儲存在本機並顯示在最近連線中。你可以隨時關閉並清除。";
+ "高" = "高";
+ "默认" = "預設";
+-"手机全屏会话中，开启后遵循系统旋转设置，关闭后锁定当前屏幕方向。" = "手機全螢幕工作階段中，開啟後依照系統旋轉設定，關閉後鎖定目前的螢幕方向。";
++"手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。" = "手機全螢幕工作階段中，開啟後畫面會隨手機旋轉，不受系統方向鎖定影響。關閉後鎖定目前方向。";
+ "鼠标右键" = "滑鼠右鍵";
+ "鼠标左键" = "滑鼠左鍵";
+ "鼠标控制" = "滑鼠控制";
 diff --git a/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift b/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift
 index 7f4b621..b258b37 100644
 --- a/apps/ios/CrossDeskMobile/ThirdPartyLicensesView.swift
@@ -1795,7 +2227,7 @@ index 0000000..1660b94
 +    }
 +}
 diff --git a/apps/ios/README.md b/apps/ios/README.md
-index ff23481..7db98f5 100644
+index ff23481..f64c57e 100644
 --- a/apps/ios/README.md
 +++ b/apps/ios/README.md
 @@ -101,7 +101,7 @@ or simulator check alone does not establish long-duration background behavior.
@@ -1807,6 +2239,21 @@ index ff23481..7db98f5 100644
  
  ## Build
  
+@@ -315,8 +315,12 @@ Resizing to a smaller window restores the windowed layout. When you maximize
+ the window again, iPadOS may overlay the status bar on the video. Leaving the
+ session restores the system bars.
+ 
+-On iPhone, **Auto-rotate screen** is on by default and follows the system
+-rotation setting. Turn it off in the session menu to lock the current
++On iPhone, **Auto-rotate screen** is on by default. The session rotates
++between portrait and either landscape orientation even when Portrait
++Orientation Lock is on. CrossDesk uses the accelerometer locally while the
++session is in the foreground and leaves the system setting unchanged.
++If the accelerometer is unavailable, rotation follows the system setting.
++Turn off auto-rotation in the session menu to lock the current
+ orientation, including portrait. You can also lock portrait before connecting
+ in Settings → Session settings → Screen orientation. Reconnecting restores
+ the saved orientation for the selected device or the global default if
 diff --git a/apps/ios/scripts/build_minirtc_ios.sh b/apps/ios/scripts/build_minirtc_ios.sh
 index 0ea5e3f..9a6c684 100755
 --- a/apps/ios/scripts/build_minirtc_ios.sh
