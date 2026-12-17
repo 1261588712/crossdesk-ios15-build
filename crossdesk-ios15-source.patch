@@ -371,7 +371,7 @@ index d0d676f..86efa3a 100644
        duplex_ = true;
        if (![session setActive:YES error:nil]) return false;
 diff --git a/apps/ios/CrossDeskMobile/ContentView.swift b/apps/ios/CrossDeskMobile/ContentView.swift
-index ce017e6..99a3f55 100644
+index ce017e6..0fa422e 100644
 --- a/apps/ios/CrossDeskMobile/ContentView.swift
 +++ b/apps/ios/CrossDeskMobile/ContentView.swift
 @@ -32,6 +32,23 @@ enum HomeDestination: Hashable {
@@ -696,7 +696,38 @@ index ce017e6..99a3f55 100644
      @AppStorage(ThemeMode.preference) private var themeMode = ThemeMode.system
      @EnvironmentObject private var appUpdates: AppUpdateChecker
      @ObservedObject var session: RemoteSessionModel
-@@ -1417,7 +1429,7 @@ private struct ServerSettingsView: View {
+@@ -1308,19 +1320,18 @@ private struct ServerSettingsView: View {
+                                  NSLocalizedString("高", comment: "")]
+ 
+     private func settingsToggle(_ title: String, isOn: Binding<Bool>, help: String) -> some View {
+-        HStack {
+-            Text(title)
+-            Spacer()
+-            Toggle(title, isOn: isOn).labelsHidden().allowsHitTesting(false)
+-        }
+-        .contentShape(Rectangle())
+-        .gesture(LongPressGesture().exclusively(before: TapGesture()).onEnded { gesture in
+-            switch gesture {
+-            case .first: toggleHelp = help
+-            case .second: isOn.wrappedValue.toggle()
++        HStack(spacing: 8) {
++            Toggle(title, isOn: isOn)
++            Button {
++                toggleHelp = help
++            } label: {
++                Image(systemName: "info.circle")
++                    .foregroundStyle(MobileTheme.secondary)
+             }
+-        })
+-        .accessibilityRepresentation { Toggle(title, isOn: isOn).accessibilityHint(Text(help)) }
++            .buttonStyle(.plain)
++            .accessibilityLabel(Text(title))
++            .accessibilityHint(Text(help))
++        }
+     }
+ 
+     private enum ServerField: Hashable {
+@@ -1417,7 +1428,7 @@ private struct ServerSettingsView: View {
          .listRowBackground(MobileTheme.surface)
          Section(NSLocalizedString("屏幕方向", comment: "")) {
              settingsToggle(NSLocalizedString("自动旋转屏幕", comment: ""), isOn: profile.autoRotate,
@@ -705,7 +736,7 @@ index ce017e6..99a3f55 100644
          }
          .listRowBackground(MobileTheme.surface)
      }
-@@ -1436,10 +1448,10 @@ private struct ServerSettingsView: View {
+@@ -1436,10 +1447,10 @@ private struct ServerSettingsView: View {
              DisclosureGroup(isExpanded: $serverConfigurationExpanded) {
                  Toggle(NSLocalizedString("使用自定义服务器", comment: ""), isOn: $usesCustomServer)
                  if usesCustomServer {
@@ -718,7 +749,7 @@ index ce017e6..99a3f55 100644
                              .keyboardType(.URL)
                              .multilineTextAlignment(.trailing)
                              .focused($focusedServerField, equals: .host)
-@@ -1447,7 +1459,7 @@ private struct ServerSettingsView: View {
+@@ -1447,7 +1458,7 @@ private struct ServerSettingsView: View {
                              .onSubmit { focusedServerField = .port }
                              .accessibilityLabel(NSLocalizedString("服务器地址", comment: ""))
                      }
@@ -727,7 +758,7 @@ index ce017e6..99a3f55 100644
                          TextField(NSLocalizedString("填写端口", comment: ""), text: $customServerPort)
                              .keyboardType(.numberPad)
                              .multilineTextAlignment(.trailing)
-@@ -1460,7 +1472,7 @@ private struct ServerSettingsView: View {
+@@ -1460,7 +1471,7 @@ private struct ServerSettingsView: View {
                      Text(NSLocalizedString("网络代理", comment: ""))
                      TextField(NSLocalizedString("proxy:8080（留空直连）", comment: ""), text: $proxyAddress)
                          .textInputAutocapitalization(.never)
@@ -736,7 +767,7 @@ index ce017e6..99a3f55 100644
                          .keyboardType(.URL)
                          .focused($focusedServerField, equals: .proxy)
                          .submitLabel(.done)
-@@ -1564,7 +1576,7 @@ private struct ServerSettingsView: View {
+@@ -1564,7 +1575,7 @@ private struct ServerSettingsView: View {
          .mobileListBackground()
          .navigationTitle(NSLocalizedString("设置", comment: ""))
          .navigationBarTitleDisplayMode(.inline)
